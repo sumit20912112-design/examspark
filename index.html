@@ -9127,6 +9127,7 @@ function setup() { vaultFile(); }
     <div class="es-row">
       <button type="button" id="esConnect">🔗 जोड़ें और सेव करें</button>
       <button type="button" id="esSyncNow">🔄 अभी Sync</button>
+      <button type="button" id="esPin">🔖 पक्का लिंक कॉपी</button>
       <button type="button" id="esShare">📤 कनेक्ट कोड कॉपी</button>
     </div>
 
@@ -9162,6 +9163,22 @@ function setup() { vaultFile(); }
   let cfg = read(CFG, {});
   const BUILT_IN_KEY = '317ff8894813ed84b9550c0e21d2695e191c';
   if (!cfg.url) cfg.key = BUILT_IN_KEY;
+  // पक्का लिंक (#ES1....) खोलते ही क्लाउड अपने-आप जुड़ता है; यह हिस्सा सर्वर को नहीं भेजा जाता
+  function fromLink() {
+    const m = location.hash.match(/^#ES1\.([A-Za-z0-9+\/=]+)$/);
+    if (!m) return false;
+    try {
+      const o = JSON.parse(atob(m[1]));
+      if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(o.u) || !o.k) return false;
+      if (o.u === cfg.url && o.k === cfg.key) return false;
+      cfg = { url: o.u, key: o.k };
+      write(CFG, cfg);
+      write(STATE, {});
+      return true;
+    } catch (e) { return false; }
+  }
+  fromLink();
+  window.addEventListener('hashchange', () => { if (fromLink()) sync(); });
   let history_ = [], ready = false, busy = false, again = false, timer = null, lastSync = 0;
 
   const status = msg => { $('esStatus').textContent = msg; };
@@ -9369,6 +9386,9 @@ function setup() { vaultFile(); }
   $('esConnect').onclick = connect;
   $('esSyncNow').onclick = () => cfg.url ? sync() : status('पहले क्लाउड जोड़ें।');
   $('esShare').onclick = () => cfg.url ? copy('ES1.' + btoa(JSON.stringify({ u: cfg.url, k: cfg.key }))) : status('पहले क्लाउड जोड़ें।');
+  $('esPin').onclick = () => cfg.url
+    ? copy(location.href.split('#')[0] + '#ES1.' + btoa(JSON.stringify({ u: cfg.url, k: cfg.key })))
+    : status('पहले क्लाउड जोड़ें।');
   $('esSearch').oninput = render;
   $('esDownload').onclick = () => {
     const a = document.createElement('a');
