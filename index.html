@@ -121,6 +121,7 @@ header .tab-btn.bg-indigo-600{background:#f5b301!important;color:#1c2250!importa
  video,img,canvas{max-width:100%}
 }
 </style>
+<style>.whitespace-pre-line{white-space:pre-line}</style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen overflow-x-hidden transition-colors duration-200 fs-immersive-active">
 
@@ -5128,10 +5129,10 @@ STRICT RULES:
 
                   <div id="sol-${idx}" class="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/25 space-y-1.5 text-xs">
                     <div class="font-extrabold text-indigo-700 dark:text-indigo-300">✅ Correct Answer: (${letters[q.ans]}) ${escapeHtml(showHi ? q.options_hi[q.ans] : q.options_en[q.ans])}</div>
-                    ${showHi && q.trick_hi ? `<div class="font-semibold leading-relaxed">⚡ ${escapeHtml(q.trick_hi)}</div>` : ''}
-                    ${showEn && q.trick_en ? `<div class="text-slate-600 dark:text-slate-300 leading-relaxed">⚡ ${escapeHtml(q.trick_en)}</div>` : ''}
-                    ${showHi && q.exp_hi ? `<div class="text-slate-600 dark:text-slate-400">📘 ${escapeHtml(q.exp_hi)}</div>` : ''}
-                    ${showEn && q.exp_en ? `<div class="text-slate-500 dark:text-slate-400">📘 ${escapeHtml(q.exp_en)}</div>` : ''}
+                    ${showHi && q.trick_hi ? `<div class="font-semibold leading-relaxed whitespace-pre-line">⚡ ${escapeHtml(q.trick_hi)}</div>` : ''}
+                    ${showEn && q.trick_en ? `<div class="text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line">⚡ ${escapeHtml(q.trick_en)}</div>` : ''}
+                    ${showHi && q.exp_hi ? `<div class="text-slate-600 dark:text-slate-400 whitespace-pre-line">📘 ${escapeHtml(q.exp_hi)}</div>` : ''}
+                    ${showEn && q.exp_en ? `<div class="text-slate-500 dark:text-slate-400 whitespace-pre-line">📘 ${escapeHtml(q.exp_en)}</div>` : ''}
                   </div>
                 </article>
               `;
@@ -5526,7 +5527,7 @@ Q10. Who was the first Governor-General of independent India?
                 <span class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">Ans: (${String.fromCharCode(65 + fq.ans)}) ${escapeHtml(fq.options_en[fq.ans])}</span>
               </div>
               <div class="text-xs font-bold">${escapeHtml(fq.q_en)}</div>
-              <div class="text-[11px] text-indigo-700 dark:text-indigo-300 font-semibold">⚡ ${escapeHtml(fq.trick_hi)}</div>
+              <div class="text-[11px] text-indigo-700 dark:text-indigo-300 font-semibold whitespace-pre-line">⚡ ${escapeHtml(fq.trick_hi)}</div>
             </div>
           `).join('')}
         </div>
@@ -5628,7 +5629,7 @@ Analyze the provided raw extracted PDF/text containing MCQs.
                 </div>
                 <div class="text-xs font-bold">${escapeHtml(fq.q_hi)}</div>
                 <div class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(fq.q_en)}</div>
-                <div class="text-[11px] text-indigo-700 dark:text-indigo-300 font-semibold">⚡ ${escapeHtml(fq.trick_hi)}</div>
+                <div class="text-[11px] text-indigo-700 dark:text-indigo-300 font-semibold whitespace-pre-line">⚡ ${escapeHtml(fq.trick_hi)}</div>
               </div>
             `).join('')}
           </div>
@@ -8600,7 +8601,13 @@ Study the teacher's board in the video frames VERY CAREFULLY and copy the teache
    - optionPatternRule: Exact rule describing how the 4 options are structured so the teacher's shortcut works in 2 seconds (e.g. "Correct option = multiple of M (21*6=126); all 3 wrong options are nearby numbers NOT divisible by M").
    - targetMultiple: If the teacher's trick checks divisibility/multiple of an integer M (like 21, 11, 25, 9), put integer M here; otherwise put 0.
 4. Put the teacher's exact shortcut in trick_hi/trick_en, exact verification in exp_hi/exp_en, and crisp elimination tags in extraTagPerOpt (e.g. "Multiple of 21 (21 × 6 = 126)", "Not multiple of 21").
-5. NEVER use LaTeX ($...$, \\frac) or **bold** markdown; use clean Unicode (×, ÷, −, ², ³, √, ₹).`;
+5. NEVER use LaTeX ($...$, \\frac) or **bold** markdown; use clean Unicode (×, ÷, −, ², ³, √, ₹).
+6. MASTER-STYLE SOLUTION (the student must see it the way the teacher solves it on the board):
+   - Read every frame; later frames show more of the board. Follow the teacher's order, numbers, fractions, cancellations and shortcut. Do not replace it with a textbook method.
+   - trick_hi and trick_en: short numbered lines separated by newline characters: (1) what to look at first, (2) the shortcut condition, (3) check EACH option A, B, C, D on its own line with ✅ or ❌ and the reason, (4) final answer.
+   - The option check must be mathematically true and must leave exactly one option. If the shortcut alone leaves more than one option, say so and add the second check the teacher uses.
+   - exp_hi and exp_en: the board calculation line by line, separated by newline characters.
+   - If the frames do not show the teacher's method, write that clearly in the first line instead of presenting your own method as the teacher's.`;
 
   lastExtractedTrickObj = null;
   const oldBox = document.getElementById('importerResultBox');
@@ -8609,7 +8616,7 @@ Study the teacher's board in the video frames VERY CAREFULLY and copy the teache
   const tStart = performance.now();
   const ticker = setInterval(() => { if (btn) btn.innerHTML = `<span class="ai-spinner"></span> Gemini पढ़ रहा है... ${Math.round((performance.now() - tStart) / 1000)}s`; }, 1000);
   try {
-    const selectedFrames = direct ? [] : importerMediaFrames.slice(-2);
+    const selectedFrames = direct ? [] : importerMediaFrames.slice(-4);
     let video;
     if (direct) {
       setImporterStatus('info', '⏳ वीडियो Gemini पर upload हो रहा है, बड़ी फ़ाइल में कुछ मिनट लग सकते हैं...');
@@ -8620,7 +8627,7 @@ Study the teacher's board in the video frames VERY CAREFULLY and copy the teache
           direct ? 'Watch the attached video. Extract ONE question the teacher solves (the first one in this clip), its 4 options exactly as shown, the verified answer and the exact shortcut the teacher used.' : 'The LAST image shows the target question. Use earlier images only if they show the SAME question; completely ignore any other question. Extract that question, its 4 options exactly as written, the mathematically verified answer, and the exact shortcut the teacher used for it.',
           systemPrompt,
           TRICK_EXTRACT_SCHEMA,
-          { images: selectedFrames, video, fastMode: !direct, timeoutMs: direct ? 180000 : 18000 }
+          { images: selectedFrames, video, fastMode: false, timeoutMs: direct ? 180000 : 60000 }
     );
     await verifyExtractedQuestion(res, selectedFrames, video);
         const secTaken = ((performance.now() - tStart) / 1000).toFixed(1);
@@ -8759,9 +8766,9 @@ User Clip / Question Hint: ${hint || 'Extract the primary flagship calculation /
 
           <div class="p-3.5 rounded-2xl bg-white/85 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-700 text-xs space-y-1">
             <div class="font-extrabold text-indigo-600 dark:text-indigo-400">⚡ Copied 1-Second Trick:</div>
-            <p class="font-semibold">${escapeHtml(q.trick_hi)}</p>
-            <p class="text-slate-500 dark:text-slate-400">${escapeHtml(q.trick_en)}</p>
-            <div class="text-slate-600 dark:text-slate-300 pt-1">📘 ${escapeHtml(q.exp_hi)}</div>
+            <p class="font-semibold whitespace-pre-line">${escapeHtml(q.trick_hi)}</p>
+            <p class="text-slate-500 dark:text-slate-400 whitespace-pre-line">${escapeHtml(q.trick_en)}</p>
+            <div class="text-slate-600 dark:text-slate-300 pt-1 whitespace-pre-line">📘 ${escapeHtml(q.exp_hi)}</div>
           </div>
 
           <div class="flex flex-wrap gap-2 pt-1">
@@ -9457,6 +9464,96 @@ function setup() { vaultFile(); }
     if (cfg.url) sync();
     else status('अभी सिर्फ़ इस डिवाइस पर सेव हो रहा है। हर डिवाइस के लिए क्लाउड जोड़ें।');
   }, 200);
+})();
+</script>
+<!-- ==================== फुल स्क्रीन वीडियो कैप्चर मोड ==================== -->
+<div id="esFs" hidden>
+  <div class="es-bar">
+    <label><input type="checkbox" id="esFsAuto" checked> कैप्चर के 10 सेकंड बाद अपने-आप जनरेट</label>
+    <span id="esFsTimer"></span>
+    <button type="button" id="esFsClose">✕ बाहर निकलें</button>
+  </div>
+  <div id="esFsBody"></div>
+</div>
+<style>
+#esFs{position:fixed;inset:0;z-index:65;background:#0b1026;color:#fff;overflow:auto;padding:10px 10px 90px}
+#toastBox{z-index:90}
+#esFs[hidden]{display:none}
+#esFs .es-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:13px;font-weight:700;margin-bottom:8px}
+#esFs .es-bar button,#esFsOpen{background:#4f46e5;color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;font-size:12px}
+#esFsBody{display:flex;flex-direction:column;gap:10px}
+#esFs #extractedFramesGrid{grid-template-columns:repeat(4,minmax(0,1fr));min-height:6rem}
+#esFs #clipVideoEl{max-height:55vh;height:55vh;object-fit:contain}
+#esFsOpen{width:100%}
+</style>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const video = $('clipVideoEl'), box = $('esFs'), body = $('esFsBody');
+  if (!video) return;
+  // ब्राउज़र का अपना वीडियो फुल स्क्रीन बटन हटाया, क्योंकि उसमें कैप्चर बटन नहीं दिखता
+  video.setAttribute('controlsList', 'nofullscreen');
+  const controls = video.nextElementSibling;
+  const open = document.createElement('button');
+  open.type = 'button';
+  open.id = 'esFsOpen';
+  open.textContent = '⛶ फुल स्क्रीन कैप्चर';
+  controls.after(open);
+
+  let moved = [], timer = null;
+  function move(el) {
+    const mark = document.createComment('es');
+    const playing = el.contains(video) && !video.paused;
+    el.before(mark);
+    body.appendChild(el);
+    moved.push([el, mark]);
+    if (playing) video.play().catch(() => {});
+  }
+  function openFs() {
+    const grid = $('extractedFramesGrid');
+    // क्रम: स्क्रीनशॉट ऊपर, फिर वीडियो और बटन, नीचे Gemini का टेक्स्ट
+    [grid, video, controls, $('btnVideoAutoExtract'), $('importerStatus'), $('importerResultBox')].forEach(move);
+    box.hidden = false;
+  }
+  function closeFs() {
+    cancel();
+    const playing = !video.paused;
+    moved.forEach(([el, mark]) => mark.replaceWith(el));
+    moved = [];
+    box.hidden = true;
+    if (playing) video.play().catch(() => {});
+  }
+  function cancel() { clearInterval(timer); timer = null; $('esFsTimer').textContent = ''; }
+
+  const originalCapture = captureCurrentVideoFrame;
+  captureCurrentVideoFrame = function () {
+    const before = importerMediaFrames[importerMediaFrames.length - 1];
+    originalCapture.apply(this, arguments);
+    if (importerMediaFrames[importerMediaFrames.length - 1] === before) return;
+    cancel();
+    if (box.hidden || !$('esFsAuto').checked) return;
+    let left = 10;
+    const tick = () => {
+      if (left <= 0) {
+        // पहला जनरेशन चल रहा हो तो उसके पूरा होने का इंतज़ार
+        if ($('btnVideoAutoExtract').disabled) return;
+        cancel();
+        const save = $('impAutoAddCheck');
+        if (save) save.checked = true;
+        runGeminiMediaTrickExtract('video');
+        return;
+      }
+      $('esFsTimer').textContent = '⏳ ' + left-- + ' सेकंड में जनरेट होगा (और फ़्रेम लेने पर गिनती फिर शुरू होगी)';
+    };
+    tick();
+    timer = setInterval(tick, 1000);
+  };
+
+  open.onclick = openFs;
+  $('esFsClose').onclick = closeFs;
+  $('btnVideoAutoExtract').addEventListener('click', cancel);
+  $('esFsAuto').onchange = cancel;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) closeFs(); });
 })();
 </script>
 </body>
