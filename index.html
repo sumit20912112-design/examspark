@@ -9229,16 +9229,17 @@ function setup() { vaultFile(); }
     del[kind + ':' + id] = { at: Date.now(), ...extra };
     write(DEL, del);
   }
+  const live = d => d && !d.off;
   function applyDeletes() {
     const del = read(DEL, {});
-    const list = Object.entries(del);
+    const list = Object.entries(del).filter(([, d]) => !d.off);
     if (!list.length) return;
     const goneTest = t => list.some(([k, d]) => k === 'test:' + t.id ||
       (k.startsWith('test:') && d.dedupeKey && d.dedupeKey === t.dedupeKey && (t.createdAtMs || 0) <= d.at));
     savedImporterTests.filter(goneTest).forEach(t => idbDeleteSingleItem(VAULT_IDB_TESTS_STORE, t.id));
     savedImporterTests = savedImporterTests.filter(t => !goneTest(t));
-    importedSmartTricks.filter(t => del['trick:' + t.id]).forEach(t => idbDeleteSingleItem(VAULT_IDB_TRICKS_STORE, t.id));
-    importedSmartTricks = importedSmartTricks.filter(t => !del['trick:' + t.id]);
+    importedSmartTricks.filter(t => live(del['trick:' + t.id])).forEach(t => idbDeleteSingleItem(VAULT_IDB_TRICKS_STORE, t.id));
+    importedSmartTricks = importedSmartTricks.filter(t => !live(del['trick:' + t.id]));
   }
 
   const originalDeleteTest = requestDeleteSavedTest;
@@ -9271,6 +9272,27 @@ function setup() { vaultFile(); }
     write(KEY_AT, r.data.at);
     syncGeminiKeyUI();
   }
+
+  // ---------- Restore: बैकअप वाली चीज़ें पहले डिलीट हुई हों तो भी वापस आएँ ----------
+  function undelete(data) {
+    const del = read(DEL, {});
+    const tests = data.savedImporterTests || data.tests || [];
+    const ids = new Set([...tests.map(t => 'test:' + t.id), ...(data.importedSmartTricks || []).map(t => 'trick:' + t.id)]);
+    const keys = new Set(tests.map(t => t.dedupeKey).filter(Boolean));
+    Object.entries(del).forEach(([k, d]) => {
+      if (ids.has(k) || (d.dedupeKey && keys.has(d.dedupeKey))) del[k] = { ...d, at: Date.now(), off: true };
+    });
+    write(DEL, del);
+  }
+  const originalRestore = restoreVaultFromFile;
+  restoreVaultFromFile = async function (event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    try { undelete(JSON.parse(await file.text())); } catch (e) {}
+    await originalRestore.apply(this, arguments);
+    if (cfg.url) await sync();
+    else showToast('⚠️ Restore इस डिवाइस पर हुआ है। Drive में सेव करने के लिए ☁️ से क्लाउड जोड़ें।');
+  };
 
   // ---------- every local save also goes to Drive ----------
   const originalTests = persistSavedTests, originalTricks = persistSmartTricks;
@@ -9324,7 +9346,7 @@ function setup() { vaultFile(); }
 
       const byKind = k => out.records.filter(r => r.kind === k);
       const del = read(DEL, {});
-      byKind('del').forEach(r => { del[r.id] = r.data; });
+      byKind('del').forEach(r => { if (!del[r.id] || r.data.at >= del[r.id].at) del[r.id] = r.data; });
       write(DEL, del);
 
       const remoteTricks = byKind('trick').map(r => r.data);
