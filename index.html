@@ -9256,6 +9256,22 @@ function setup() { vaultFile(); }
     if (!importedSmartTricks.some(t => t.id === id)) { markDeleted('trick', id, {}); schedule(); }
   };
 
+  // ---------- Gemini API Key: एक बार डालें, हर जुड़े डिवाइस पर आ जाए ----------
+  const KEY_AT = 'examspark_cloud_keyat_v1';
+  const originalSaveKey = saveGeminiSettings, originalClearKey = clearGeminiApiKey;
+  function keyChanged(before) {
+    if (getGeminiApiKey() !== before) { write(KEY_AT, Date.now()); schedule(); }
+  }
+  saveGeminiSettings = function () { const b = getGeminiApiKey(); originalSaveKey.apply(this, arguments); keyChanged(b); };
+  clearGeminiApiKey = function () { const b = getGeminiApiKey(); originalClearKey.apply(this, arguments); keyChanged(b); };
+  function applyCloudKey(r) {
+    if (!r || r.data.at < read(KEY_AT, 0)) return;
+    if (r.data.key) localStorage.setItem(GEMINI_KEY_STORAGE, r.data.key);
+    else localStorage.removeItem(GEMINI_KEY_STORAGE);
+    write(KEY_AT, r.data.at);
+    syncGeminiKeyUI();
+  }
+
   // ---------- every local save also goes to Drive ----------
   const originalTests = persistSavedTests, originalTricks = persistSmartTricks;
   persistSavedTests = function () { const p = originalTests.apply(this, arguments); schedule(); return p; };
@@ -9279,6 +9295,8 @@ function setup() { vaultFile(); }
     importedSmartTricks.forEach(t => add('trick', t.id, t, state['trick:' + t.id] ? Date.now() : 0));
     history_.forEach(h => add('gemini', h.id, h, h.updatedAt));
     Object.entries(read(DEL, {})).forEach(([id, d]) => add('del', id, d, d.at));
+    const at = read(KEY_AT, 0), apiKey = getGeminiApiKey();
+    if (apiKey || at) add('cfg', 'gemini', { key: apiKey, at }, at);
     return out;
   }
 
@@ -9316,6 +9334,7 @@ function setup() { vaultFile(); }
       savedImporterTests = mergeSavedTestsSafely(savedImporterTests, byKind('test').map(r => r.data));
       mergeHistory(byKind('gemini').map(r => r.data));
       applyDeletes();
+      applyCloudKey(byKind('cfg').find(r => r.id === 'gemini'));
 
       out.records.forEach(r => { state[r.kind + ':' + r.id] = hash(JSON.stringify(r.data)); });
       write(STATE, state);
