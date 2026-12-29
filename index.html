@@ -8569,7 +8569,7 @@ async function verifyExtractedQuestion(res, images, video) {
     !Number.isInteger(Number(res.ans)) || Number(res.ans) < 0 || Number(res.ans) > 3;
   if (bad) throw new Error('प्रश्न या चारों विकल्प साफ़ नहीं पढ़े गए। साफ़ फ़्रेम कैप्चर करके दोबारा कोशिश करें');
   const check = await callGeminiAPI(
-    `Solve independently. Question: ${res.q_en || res.q_hi}\nOptions (index 0-3): ${JSON.stringify(res.options_en)}\nReturn JSON {"ans": index of the only correct option or -1, "matchesImage": true only if this question and these options are the ones in the ${video ? "attached video" : "attached images (the question may be in any one of them)"}}.`,
+    `Solve independently. Question: ${res.q_en || res.q_hi}\nOptions (index 0-3): ${JSON.stringify(res.options_en)}\nReturn JSON {"ans": index of the only correct option or -1, "matchesImage": true only if this question and these options are the ones in the ${video ? "attached video" : "attached images (the question may be in any one of them)"}. Ignore differences of language, translation, formatting or a teacher partly covering the text}.`,
     'You are a strict maths answer checker. Never guess.',
     { type: 'OBJECT', properties: { ans: { type: 'INTEGER' }, matchesImage: { type: 'BOOLEAN' } }, required: ['ans', 'matchesImage'] },
     { images, video, timeoutMs: video ? 180000 : 60000 }
@@ -8632,7 +8632,13 @@ Study the teacher's board in the video frames VERY CAREFULLY and copy the teache
           TRICK_EXTRACT_SCHEMA,
           { images: selectedFrames, video, fastMode: false, timeoutMs: direct ? 180000 : 60000 }
     );
-    await verifyExtractedQuestion(res, selectedFrames, video);
+    // जाँच मेल न खाए तो मेहनत फेंकें नहीं: नतीजा दिखाएँ और सेव करने का फ़ैसला उपयोगकर्ता करे
+    let checkWarning = '';
+    try { await verifyExtractedQuestion(res, selectedFrames, video); }
+    catch (e) {
+      if (!res || !Array.isArray(res.options_en) || res.options_en.length !== 4) throw e;
+      checkWarning = /जाँच में|दो बार/.test(e.message) ? e.message.replace(/, इसलिए सेव नहीं किया[\s\S]*$/, '') : 'दोबारा जाँच पूरी नहीं हो पाई';
+    }
         const secTaken = ((performance.now() - tStart) / 1000).toFixed(1);
         const usedModel = window._lastActiveGeminiModel || getGeminiModel();
         showToast(`⚡ ${usedModel} ने ${secTaken}s में प्रश्न व ट्रिक कॉपी कर ली!`);
@@ -8645,7 +8651,9 @@ Study the teacher's board in the video frames VERY CAREFULLY and copy the teache
         );
         lastExtractedTrickObj = obj;
         const autoAdd = document.getElementById('impAutoAddCheck')?.checked;
-        if (autoAdd) {
+        if (checkWarning) {
+          setImporterStatus('err', `⚠️ ${escapeHtml(checkWarning)}। अभी <strong>सेव नहीं हुआ</strong>। नीचे प्रश्न, विकल्प और उत्तर अपने वीडियो से मिलाएँ। सही हों तो <strong>➕ Add to Studio</strong> दबाएँ।`);
+        } else if (autoAdd) {
           addExtractedTrickToStudio(obj, true);
         } else {
           setImporterStatus('ok', '✅ प्रश्न और स्मार्ट ट्रिक सफलतापूर्वक फ़ैच हो गई! नीचे प्रीव्यू जाँचकर Studio में जोड़ें।');
