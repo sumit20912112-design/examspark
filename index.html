@@ -10046,7 +10046,7 @@ function setup() { vaultFile(); }
   if (window.esBank) window.dispatchEvent(new Event('es-bank'));
 })();
 </script>
-<!-- ==================== 20 से 50 तक के वर्ग (Squares) निमोनिक ट्रिक्स + Cloud Auto-Save Add-On ==================== -->
+<!-- ==================== 20 से 50 तक वर्ग (Squares) + 1 से 30 तक घन (Cubes) निमोनिक + Cloud Auto-Save Add-On ==================== -->
 <!-- इसे अपने index.html में </body> टैग के ठीक ऊपर पेस्ट करें -->
 <script>
 (function () {
@@ -10090,9 +10090,47 @@ function setup() { vaultFile(); }
     { n: 50, grp: 'शून्य पैटर्न', hint: '5² = 25 और दो शून्य', trick: '5² = 25 के आगे 00 लगाएँ ⇒ 2500।' }
   ];
 
+  /**
+   * 1 से 30 तक के घन (Cubes) निमोनिक डेटा (100% गणितीय रूप से सत्यापित, हिंदी में)
+   */
+  const CUBES_1_30 = [
+    { n: 1,  grp: '1–10 आधार', hint: 'इकाई अंक वही (1)', trick: '1³ = 1 (DS = 1)।' },
+    { n: 2,  grp: '1–10 आधार', hint: '2 ↔ 8 अदला-बदली', trick: '2³ = 8 (इकाई 2 का घन 8, 8 का घन 2 पर खत्म)।' },
+    { n: 3,  grp: '1–10 आधार', hint: '3 ↔ 7 अदला-बदली', trick: '3³ = 27 (इकाई 3 का घन 7, 7 का घन 3 पर खत्म)।' },
+    { n: 4,  grp: '1–10 आधार', hint: '4³ = 64 (8² भी है)', trick: '4³ = 64 (इकाई अंक 4 ही रहता है, DS = 1)।' },
+    { n: 5,  grp: '1–10 आधार', hint: '25 × 5 = 125', trick: '5³ = 125 (इकाई अंक 5 ही रहता है)।' },
+    { n: 6,  grp: '1–10 आधार', hint: '6³ = 216 (6 का गुणज)', trick: '6³ = 216 (DS = 9, इकाई अंक 6 समान)।' },
+    { n: 7,  grp: '1–10 आधार', hint: 'पैलिंड्रोम (3-4-3)', trick: '7³ = 343 (आगे-पीछे से एक जैसा, 7↔3 इकाई नियम)।' },
+    { n: 8,  grp: '1–10 आधार', hint: '512 MB टेक हुक (2⁹)', trick: '8³ = 512 (कंप्यूटर मेमोरी हुक: 512 MB, 8↔2 नियम)।' },
+    { n: 9,  grp: '1–10 आधार', hint: '27² के बराबर (729)', trick: '9³ = 729 (27² = 9³ = 729; DS = 9)।' },
+    { n: 10, grp: 'शून्य घन',  hint: '1 के आगे तीन शून्य', trick: '10³ = 1000 (तीन शून्य)।' },
+    { n: 11, grp: '11–19 हुक', hint: 'पैलिंड्रोम 1-3-3-1 (10% CI)', trick: '11³ = 1331 (SSC/RRB 10% 3-वर्ष चक्रवृद्धि ब्याज का सुपर नंबर!)।' },
+    { n: 12, grp: '11–19 हुक', hint: '17 के साथ 28 (1728)', trick: '12³ = 1728 (रामानुजन संख्या 1729 से ठीक 1 कम!)।' },
+    { n: 13, grp: '11–19 हुक', hint: '21 के साथ 97 (2197)', trick: '13³ = 2197 (इकाई 3→7; 21 के आगे 97, DS = 1)।' },
+    { n: 14, grp: '11–19 हुक', hint: '27 और डबल-4 (2744)', trick: '14³ = 2744 (27 के साथ दो बार 4; 8 × 343 = 2744)।' },
+    { n: 15, grp: '11–19 हुक', hint: 'डबल-3 और 75 (3375)', trick: '15³ = 3375 (33 के आगे 75; 5 पर खत्म संख्या का घन 25/75)।' },
+    { n: 16, grp: '11–19 हुक', hint: '4 GB = 4096 MB (2¹²)', trick: '16³ = 4096 (टेक हुक: 4 GB = 4096 MB; 8 × 512)।' },
+    { n: 17, grp: '11–19 हुक', hint: '7² = 49, फिर 13 (4913)', trick: '17³ = 4913 (17 में 7 का वर्ग 49 पहले, फिर 13 — सबसे आसान हुक!)।' },
+    { n: 18, grp: '11–19 हुक', hint: '58 के साथ 32 (5832)', trick: '18³ = 5832 (8 × 9³ = 8 × 729 = 5832; DS = 9)।' },
+    { n: 19, grp: '11–19 हुक', hint: '68 के साथ 59 (6859)', trick: '19³ = 6859 (68 से 9 कम 59 ⇒ 6859, इकाई 9 समान)।' },
+    { n: 20, grp: 'शून्य घन',  hint: '2³ = 8 और तीन शून्य', trick: '20³ = 8000 (2³ = 8 के आगे 000)।' },
+    { n: 21, grp: '21–30 सुपर', hint: '5% 3-वर्ष CI नंबर (9261)', trick: '21³ = 9261 (5% दर पर 3 वर्ष CI का सबसे लोकप्रिय SSC/RRB नंबर!)।' },
+    { n: 22, grp: '21–30 सुपर', hint: '8 × 11³ (10-648)', trick: '22³ = 10648 (डबलिंग ट्रिक: 8 × 1331 = 10648; 10 के आगे 648)।' },
+    { n: 23, grp: '21–30 सुपर', hint: '11² = 121, फिर 67 (12167)', trick: '23³ = 12167 (121 के आगे 67 — 3→7 इकाई नियम, DS = 8)।' },
+    { n: 24, grp: '21–30 सुपर', hint: '8 × 12³ (13-824)', trick: '24³ = 13824 (डबलिंग ट्रिक: 8 × 1728 = 13824; DS = 9)।' },
+    { n: 25, grp: '21–30 सुपर', hint: '15 के आगे 25² = 625', trick: '25³ = 15625 (15 के आगे 25² = 625 चिपका दें ⇒ 15625!)।' },
+    { n: 26, grp: '21–30 सुपर', hint: '17 के आगे 24² = 576', trick: '26³ = 17576 (17 के आगे 576 चिपका दें; या 8 × 2197 = 17576!)।' },
+    { n: 27, grp: '21–30 सुपर', hint: '19 के साथ 683 (3⁹)', trick: '27³ = 19683 (यह 3⁹ भी है; DS = 9 और इकाई 7→3)।' },
+    { n: 28, grp: '21–30 सुपर', hint: '8 × 14³ (21-952)', trick: '28³ = 21952 (डबलिंग ट्रिक: 8 × 2744 = 21952; इकाई 8→2)।' },
+    { n: 29, grp: '21–30 सुपर', hint: '3⁵ = 243, फिर 89 (24389)', trick: '29³ = 24389 (243 के आगे 89 चिपका दें ⇒ 24389!)।' },
+    { n: 30, grp: 'शून्य घन',  hint: '3³ = 27 और तीन शून्य', trick: '30³ = 27000 (3³ = 27 के आगे 000)।' }
+  ];
+
   // क्लाउड व लोकल स्टोरेज पहचान कुंजियाँ (Duplicate रोकने के लिए स्थिर IDs)
   const TEST_ID = 'squares_20_50_mnemonic_test_v1';
+  const CUBE_TEST_ID = 'cubes_1_30_mnemonic_test_v1';
   const CLOUD_NOTE_ID = 'g_squares_20_50_mnemonics_hi';
+  const CLOUD_CUBE_NOTE_ID = 'g_cubes_1_30_mnemonics_hi';
   const DEL_KEY = 'examspark_cloud_deleted_v1';
   const CFG_KEY = 'examspark_cloud_cfg_v1';
 
@@ -10156,7 +10194,33 @@ function setup() { vaultFile(); }
   ].join('\n');
 
   /**
-   * 2. चारों निमोनिक समूहों को Smart Trick Vault (Cloud Synced) के लिए तैयार करना
+   * 1B. 1 से 30 तक के घन (Cubes) हिंदी गाइड का सादा टेक्स्ट (Google Drive Cloud Note के लिए)
+   */
+  const FULL_CUBE_GUIDE_TEXT = [
+    '# 1 से 30 तक के घन (Cubes) याद करने के आसान निमोनिक ट्रिक्स',
+    '',
+    '1. 2-सेकंड पहचान नियम (इकाई अंक और Digital Sum):',
+    '- इकाई अंक नियम: 0, 1, 4, 5, 6, 9 का घन उसी अंक पर खत्म होता है। केवल 2↔8 और 3↔7 आपस में बदलते हैं।',
+    '- Digital Sum नियम: किसी भी पूर्ण घन (Perfect Cube) का DS हमेशा केवल 1, 8 या 9 ही होता है!',
+    '',
+    '2. 1 से 10 आधार घन: 1, 8, 27, 64, 125, 216, 343 (पैलिंड्रोम), 512 (MB), 729 (27²), 1000',
+    '',
+    '3. 11 से 19 विज़ुअल हुक्स:',
+    '- 11³ = 1331 (पैलिंड्रोम + 10% 3-वर्ष CI)',
+    '- 12³ = 1728 (रामानुजन संख्या 1729 से 1 कम)',
+    '- 13³ = 2197  |  14³ = 2744 (27 और डबल-4)  |  15³ = 3375 (33 और 75)',
+    '- 16³ = 4096 (4 GB = 4096 MB)  |  17³ = 4913 (7²=49 फिर 13)',
+    '- 18³ = 5832 (8×729)  |  19³ = 6859 (68 से 9 कम 59)',
+    '',
+    '4. 21 से 30 सुपर हुक्स व (2n)³ = 8 × n³ डबलिंग ट्रिक:',
+    '- 21³ = 9261 (5% 3-वर्ष CI सुपर नंबर)',
+    '- 22³ = 10648 (8×1331)  |  23³ = 12167 (11²=121 फिर 67)  |  24³ = 13824 (8×1728)',
+    '- 25³ = 15625 (15 के आगे 25²=625)  |  26³ = 17576 (17 के आगे 24²=576)',
+    '- 27³ = 19683 (3⁹)  |  28³ = 21952 (8×2744)  |  29³ = 24389 (3⁵=243 फिर 89)  |  30³ = 27000'
+  ].join('\n');
+
+  /**
+   * 2. चारों वर्ग निमोनिक + तीनों घन निमोनिक समूहों को Smart Trick Vault (Cloud Synced) के लिए तैयार करना
    */
   function buildMnemonicSmartTricks() {
     return [
@@ -10263,6 +10327,84 @@ function setup() { vaultFile(); }
           exp_hi: '39 × 39 = 1521।',
           exp_en: '39 × 39 = 1521.'
         }
+      },
+      {
+        id: 'custom_trick_cube_ds_unit',
+        sourceType: 'Mnemonic Cloud Guide',
+        sourceUrl: '',
+        timestamp: '1³–30³',
+        trickTitle: 'घन (Cube) 1-सेकंड नियम: इकाई 2↔8, 3↔7 व DS केवल {1, 8, 9}',
+        shortCheat: 'Cube Unit: 2↔8, 3↔7 (बाकी Same) • Perfect Cube DS ∈ {1, 8, 9}',
+        rule_hi: 'किसी भी पूर्ण घन का इकाई अंक 0,1,4,5,6,9 के लिए वही रहता है और केवल 2↔8 व 3↔7 बदलते हैं। साथ ही किसी भी पूर्ण घन का Digital Sum केवल 1, 8 या 9 ही हो सकता है!',
+        rule_en: 'Cube unit digits stay identical for 0,1,4,5,6,9 and swap only for 2↔8 & 3↔7. Every perfect cube has Digital Sum strictly in {1, 8, 9}.',
+        question: {
+          q_hi: 'पूर्ण घन के Digital Sum {1, 8, 9} और इकाई अंक (3↔7) नियम से 17³ का सही मान चुनिए।',
+          q_en: 'Using Cube DS {1, 8, 9} and Unit (7→3) trick, identify the exact value of 17³.',
+          options_hi: ['4917', '4923', '4913', '4813'],
+          options_en: ['4917', '4923', '4913', '4813'],
+          ans: 2,
+          rawVals: [4917, 4923, 4913, 4813],
+          optionDS: [3, 9, 8, 7],
+          extraTagPerOpt: ['इकाई 7 ❌', 'DS=9 (17∤3) ❌', '7²=49 | 13, DS=8 ✅', 'DS=7 ❌'],
+          ruleBadge: '17³ = 4913 (7²=49, फिर 13)',
+          tag: '1–30 Cubes • इकाई व DS नियम',
+          trick_hi: 'इकाई 7 का घन 3 पर खत्म होगा और 17 का DS=8 ⇒ 8³=512 (DS=8)। हुक: 7²=49 के आगे 13 ⇒ 4913 ✅!',
+          trick_en: 'Unit 7 cubes to 3 and DS(17)=8 ⇒ DS(17³)=8. Hook: 7²=49 followed by 13 ⇒ 4913 ✅!',
+          exp_hi: '17 × 17 × 17 = 289 × 17 = 4913।',
+          exp_en: '17 × 17 × 17 = 4913.'
+        }
+      },
+      {
+        id: 'custom_trick_cube_11_21_hooks',
+        sourceType: 'Mnemonic Cloud Guide',
+        sourceUrl: '',
+        timestamp: '11³–21³',
+        trickTitle: '11 से 21 घन विज़ुअल हुक्स (1331, 1728, 4096, 9261)',
+        shortCheat: '11³=1331, 12³=1728, 16³=4096(4GB), 17³=4913, 21³=9261(5% CI)',
+        rule_hi: 'परीक्षा के सबसे ज़रूरी घन: 11³=1331 (10% 3-वर्ष CI), 12³=1728 (रामानुजन 1729−1), 14³=2744, 15³=3375, 16³=4096 (4GB), 17³=4913 (49|13), 18³=5832, 19³=6859, 21³=9261 (5% 3-वर्ष CI)।',
+        rule_en: 'High-frequency exam cubes: 11³=1331, 12³=1728, 14³=2744, 15³=3375, 16³=4096 (4GB), 17³=4913, 18³=5832, 19³=6859, 21³=9261.',
+        question: {
+          q_hi: '5% वार्षिक दर पर 3 वर्ष चक्रवृद्धि ब्याज (CI) में काम आने वाला 21³ का मान क्या है?',
+          q_en: 'What is the value of 21³ (frequently used in 5% 3-year Compound Interest)?',
+          options_hi: ['9261', '9161', '9361', '8261'],
+          options_en: ['9261', '9161', '9361', '8261'],
+          ans: 0,
+          rawVals: [9261, 9161, 9361, 8261],
+          optionDS: [9, 8, 1, 8],
+          extraTagPerOpt: ['DS=9 (21÷3) ✅', 'DS=8 ❌', 'DS=1 ❌', 'DS=8 ❌'],
+          ruleBadge: '21÷3 ⇒ 21³ का DS सदैव 9 (9261)',
+          tag: '1–30 Cubes • CI सुपर हुक',
+          trick_hi: '21 संख्या 3 का गुणज है ⇒ 21³ का DS हमेशा 9 होगा। विकल्पों में केवल (A) 9261 का DS = 9 है ✅!',
+          trick_en: 'Since 21 is divisible by 3, 21³ must have DS = 9. Only (A) 9261 has DS = 9 ✅!',
+          exp_hi: '21 × 21 × 21 = 441 × 21 = 9261।',
+          exp_en: '21 × 21 × 21 = 9261.'
+        }
+      },
+      {
+        id: 'custom_trick_cube_22_30_super',
+        sourceType: 'Mnemonic Cloud Guide',
+        sourceUrl: '',
+        timestamp: '22³–30³',
+        trickTitle: '22 से 30 घन: (2n)³ = 8n³ डबलिंग व सुपर हुक्स (15625, 17576, 24389)',
+        shortCheat: '25³=15|625, 26³=17|576, 23³=121|67, 29³=243|89, (2n)³=8×n³',
+        rule_hi: 'सम संख्याओं के लिए (2n)³ = 8 × n³ (जैसे 22³=8×1331=10648, 24³=8×1728=13824, 28³=8×2744=21952)। सुपर हुक्स: 23³=121|67, 25³=15|625 (25²), 26³=17|576 (24²), 29³=243|89 (3⁵)।',
+        rule_en: 'Use (2n)³ = 8n³ for even cubes (22³, 24³, 26³, 28³) and instant split hooks: 23³=121|67, 25³=15|625, 26³=17|576, 29³=243|89.',
+        question: {
+          q_hi: '"17 के आगे 24² (576)" निमोनिक हुक से 26³ का मान 1 सेकंड में बताइए।',
+          q_en: 'Using the "17 followed by 24² (576)" mnemonic hook, find 26³ in 1 second.',
+          options_hi: ['16576', '17576', '17676', '18576'],
+          options_en: ['16576', '17576', '17676', '18576'],
+          ans: 1,
+          rawVals: [16576, 17576, 17676, 18576],
+          optionDS: [7, 8, 9, 9],
+          extraTagPerOpt: ['DS=7 (असंभव) ❌', '17|576, DS=8 ✅', 'DS=9 ❌', 'DS=9 ❌'],
+          ruleBadge: '26³ = 17 | 576 (8 × 13³)',
+          tag: '1–30 Cubes • 22–30 सुपर हुक',
+          trick_hi: 'सुपर हुक: 17 के आगे 24² = 576 ⇒ 17576! (DS जाँच: 26 का DS=8 ⇒ 8³=512 ⇒ DS=8 ✅)।',
+          trick_en: 'Hook: 17 followed by 576 ⇒ 17576! Also DS(26)=8 ⇒ DS(26³)=8 ✅!',
+          exp_hi: '26³ = 8 × 13³ = 8 × 2197 = 17576।',
+          exp_en: '26³ = 8 × 13³ = 8 × 2197 = 17576.'
+        }
       }
     ];
   }
@@ -10311,26 +10453,68 @@ function setup() { vaultFile(); }
   }
 
   /**
+   * 3B. सभी 30 घनों (1³ से 30³) का स्थिर (Deterministic) Testbook CBT प्रैक्टिस सेट बनाना
+   */
+  function buildCubes30Questions() {
+    return CUBES_1_30.map(item => {
+      const n = item.n;
+      const ansVal = n * n * n;
+      const ansIdx = (n * 5 + 2) % 4;
+      const offsets = ansVal < 50
+        ? [1, 2, 3, 4, 6, 8]
+        : (ansVal < 1000
+          ? [10, -10, 20, -20, 100, -100]
+          : (ansVal < 10000
+            ? [100, -100, 10, -10, 200, -200]
+            : [1000, -1000, 100, -100, 200, -200]));
+
+      const wrong = [];
+      for (let i = 0; i < offsets.length && wrong.length < 3; i++) {
+        const cand = ansVal + offsets[i];
+        if (cand > 0 && cand !== ansVal && !wrong.includes(cand)) wrong.push(cand);
+      }
+      const rawVals = wrong.slice();
+      rawVals.splice(ansIdx, 0, ansVal);
+      const opts = rawVals.map(String);
+
+      return {
+        q_hi: `निमोनिक ट्रिक से बताइए: ${n}³ (घन) का सटीक मान क्या होगा?`,
+        q_en: `Using mnemonic trick, what is the exact value of ${n}³ (cube)?`,
+        options_hi: opts,
+        options_en: opts,
+        ans: ansIdx,
+        rawVals,
+        optionDS: rawVals.map(calcDS),
+        extraTagPerOpt: rawVals.map(v => v === ansVal ? `${item.hint} ✅` : `DS=${calcDS(v)} ❌`),
+        ruleBadge: `${item.grp}: ${item.hint}`,
+        tag: `1–30 Cubes • ${item.grp}`,
+        trick_hi: `निमोनिक ट्रिक (${item.grp}): ${item.trick}`,
+        trick_en: `Mnemonic (${item.grp}): ${n}³ = ${ansVal} (${item.hint}).`,
+        exp_hi: `सत्यापन: ${n} × ${n} × ${n} = ${ansVal} (इकाई अंक = ${ansVal % 10}, DS = ${calcDS(ansVal)})।`,
+        exp_en: `Verification: ${n} × ${n} × ${n} = ${ansVal} (Unit = ${ansVal % 10}, DS = ${calcDS(ansVal)}).`
+      };
+    });
+  }
+
+  /**
    * 4. Notes Read टैब में सुंदर हिंदी निमोनिक गाइड + क्लाउड सेव/प्रैक्टिस बटन जोड़ना
    */
-  // 1–9 नियम & DS Guide टैब में वर्ग-ट्रिक्स की टेबल
-  function renderRulesSquaresTable() {
+  // 1–9 नियम & DS Guide टैब में वर्ग व घन की टेबल
+  function renderRulesTables() {
     const view = document.getElementById('view-rules');
     if (!view || document.getElementById('esSqRulesTable')) return;
-    const b = 'border border-slate-300 dark:border-slate-700 px-2.5 py-2';
-    const rows = SQUARES_20_50.map(x => `<tr>
-      <td class="${b} text-center font-bold whitespace-nowrap">${x.n}²</td>
-      <td class="${b} text-center font-black text-emerald-600 dark:text-emerald-400">${x.n * x.n}</td>
-      <td class="${b} font-bold">${escapeHtml(x.grp)}</td>
-      <td class="${b}">${escapeHtml(x.trick)}</td></tr>`).join('');
-    const box = document.createElement('div');
-    box.id = 'esSqRulesTable';
-    box.className = 'p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4';
-    box.innerHTML = `<h2 class="text-base sm:text-lg font-extrabold">🧠 20 से 50 तक के वर्ग — निमोनिक ट्रिक्स टेबल</h2>
+    const c = 'border border-slate-300 dark:border-slate-700 px-2.5 py-2';
+    const table = (id, title, head, rows) => `<div id="${id}" class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+      <h2 class="text-base sm:text-lg font-extrabold">${title}</h2>
       <div class="overflow-x-auto"><table class="w-full text-xs">
-        <thead><tr class="bg-slate-100 dark:bg-slate-800">${['वर्ग','मान','समूह','याद रखने की ट्रिक'].map(h => `<th class="${b}">${h}</th>`).join('')}</tr></thead>
-        <tbody>${rows}</tbody></table></div>`;
-    view.prepend(box);
+        <thead><tr class="bg-slate-100 dark:bg-slate-800">${head.map(h => `<th class="${c}">${h}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map(r => `<tr>${r.map((v, i) => `<td class="${c}${i < 2 ? ' text-center font-black whitespace-nowrap' : ''}${i === 1 ? ' text-emerald-600 dark:text-emerald-400' : ''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table></div></div>`;
+    view.insertAdjacentHTML('afterbegin',
+      table('esSqRulesTable', '🧠 20 से 50 तक के वर्ग (Squares) — निमोनिक ट्रिक्स टेबल', ['वर्ग', 'मान', 'समूह', 'याद रखने की ट्रिक'],
+        SQUARES_20_50.map(x => [x.n + '²', x.n ** 2, x.grp, x.trick])) +
+      table('esCubeRulesTable', '🧊 1 से 30 तक के घन (Cubes) — निमोनिक ट्रिक्स टेबल', ['घन', 'मान', 'DS', 'समूह', 'याद रखने की ट्रिक'],
+        CUBES_1_30.map(x => [x.n + '³', x.n ** 3, calcDS(x.n ** 3), x.grp, x.trick])));
   }
 
   function renderNotesGuideCard() {
@@ -10437,10 +10621,116 @@ function setup() { vaultFile(); }
         }
       });
     });
+
+    // इसी के ठीक नीचे 1 से 30 तक घन (Cubes) निमोनिक कार्ड रेंडर करें
+    renderCubesGuideCard(notesHost, card);
   }
 
   /**
-   * 5. Inspector Chalisa के Chapter 3 (Multiplication / Squares) में निमोनिक ट्रिक्स जोड़ना
+   * 4B. Notes Read टैब में 1 से 30 तक के घन (Cubes) का निमोनिक गाइड + चार्ट कार्ड जोड़ना
+   */
+  function renderCubesGuideCard(notesHost, afterEl) {
+    if (!notesHost) return;
+    const old = document.getElementById('esCube130NoteCard');
+    if (old) old.remove();
+
+    const rowsHtml = CUBES_1_30.map(it => {
+      const val = it.n * it.n * it.n;
+      return `<tr>
+        <td class="border border-slate-300 dark:border-slate-700 px-2.5 py-1 font-bold text-center">${it.n}³</td>
+        <td class="border border-slate-300 dark:border-slate-700 px-2.5 py-1 font-black text-center text-violet-700 dark:text-violet-300">${val}</td>
+        <td class="border border-slate-300 dark:border-slate-700 px-2 py-1 text-center font-bold">${calcDS(val)}</td>
+        <td class="border border-slate-300 dark:border-slate-700 px-2.5 py-1 text-xs">${esc(it.hint)}</td>
+      </tr>`;
+    }).join('');
+
+    const cubeCard = document.createElement('article');
+    cubeCard.id = 'esCube130NoteCard';
+    cubeCard.className = 'col-span-full p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-violet-500/40 space-y-4';
+    cubeCard.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-violet-500/15 text-violet-700 dark:text-violet-300 text-[11px] font-black">☁️ Cloud-Synced Cubes Guide (1³–30³)</span>
+          <h3 class="text-base sm:text-lg font-black text-violet-700 dark:text-violet-300 mt-1">
+            🧊 1 से 30 तक के घन (Cubes) याद करने के आसान निमोनिक ट्रिक्स
+          </h3>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="esCubeCloudSaveBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
+            ☁️ क्लाउड में सेव / Sync करें
+          </button>
+          <button type="button" id="esCubePracticeBtn" class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold transition">
+            ▶️ 30 Qs घन (Cubes) मॉक खेलें
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-violet-500/10 border border-violet-500/25 space-y-1">
+          <div class="font-black text-violet-700 dark:text-violet-300">1. 1-सेकंड पहचान नियम (इकाई अंक व DS)</div>
+          <p>• <strong>इकाई अंक:</strong> 0, 1, 4, 5, 6, 9 वही रहते हैं; केवल <strong>2 ↔ 8</strong> और <strong>3 ↔ 7</strong> आपस में बदलते हैं।</p>
+          <p>• <strong>Digital Sum सुपर ट्रिक:</strong> किसी भी पूर्ण घन का DS केवल <strong>1, 8 या 9</strong> ही होता है! (बाकी DS वाले विकल्प 1 सेकंड में काटें)</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/25 space-y-1">
+          <div class="font-black text-indigo-700 dark:text-indigo-300">2. 11 से 19 विज़ुअल हुक्स (सबसे ज़्यादा पूछे जाने वाले)</div>
+          <p>• <strong>11³=1331</strong> (पैलिंड्रोम, 10% CI) • <strong>12³=1728</strong> (1729−1)</p>
+          <p>• <strong>13³=2197</strong> • <strong>14³=2744</strong> (27+डबल 4) • <strong>15³=3375</strong> (33+75)</p>
+          <p>• <strong>16³=4096</strong> (4GB) • <strong>17³=4913</strong> (7²=49 फिर 13) • <strong>18³=5832</strong> • <strong>19³=6859</strong></p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-1">
+          <div class="font-black text-emerald-700 dark:text-emerald-300">3. 21 से 30 सुपर मेमोरी हुक्स</div>
+          <p>• <strong>21³=9261</strong> (5% 3-वर्ष CI!) • <strong>23³=12167</strong> (11²=121 फिर 67)</p>
+          <p>• <strong>25³=15625</strong> (15 के आगे 25²=625) • <strong>26³=17576</strong> (17 के आगे 24²=576)</p>
+          <p>• <strong>27³=19683</strong> (3⁹) • <strong>29³=24389</strong> (3⁵=243 फिर 89) • <strong>30³=27000</strong></p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 space-y-1">
+          <div class="font-black text-amber-700 dark:text-amber-300">4. सम संख्या डबलिंग ट्रिक: (2n)³ = 8 × n³</div>
+          <p>यदि 11–14 याद हैं तो 22, 24, 26, 28 अपने आप निकलेंगे:</p>
+          <p>• <strong>22³</strong> = 8 × 1331 = <strong>10648</strong> • <strong>24³</strong> = 8 × 1728 = <strong>13824</strong></p>
+          <p>• <strong>26³</strong> = 8 × 2197 = <strong>17576</strong> • <strong>28³</strong> = 8 × 2744 = <strong>21952</strong></p>
+        </div>
+      </div>
+
+      <details class="rounded-xl border border-slate-200 dark:border-slate-700 p-3">
+        <summary class="cursor-pointer text-xs sm:text-sm font-black text-violet-600 dark:text-violet-400">
+          📋 संपूर्ण घन क्विक-रिवीज़न चार्ट खोलें (1³ से 30³ — सभी 30 घन + DS)
+        </summary>
+        <div class="overflow-x-auto mt-3">
+          <table class="w-full text-xs">
+            <thead>
+              <tr class="bg-slate-100 dark:bg-slate-800">
+                <th class="border border-slate-300 dark:border-slate-700 px-2.5 py-1.5">घन</th>
+                <th class="border border-slate-300 dark:border-slate-700 px-2.5 py-1.5">मान</th>
+                <th class="border border-slate-300 dark:border-slate-700 px-2 py-1.5">DS</th>
+                <th class="border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-left">याद रखने का निमोनिक / संकेत</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </details>
+    `;
+
+    if (afterEl && afterEl.parentNode === notesHost) afterEl.after(cubeCard);
+    else notesHost.prepend(cubeCard);
+
+    document.getElementById('esCubeCloudSaveBtn')?.addEventListener('click', () => {
+      syncSquaresGuideToCloud(true);
+    });
+    document.getElementById('esCubePracticeBtn')?.addEventListener('click', () => {
+      syncSquaresGuideToCloud(false).then(() => {
+        if (typeof openSavedTestInQuiz === 'function') {
+          openSavedTestInQuiz(CUBE_TEST_ID);
+        }
+      });
+    });
+  }
+
+  /**
+   * 5. Inspector Chalisa के Chapter 3 (Multiplication / Squares & Cubes) में निमोनिक ट्रिक्स जोड़ना
    */
   function attachToChalisaChapter3() {
     try {
@@ -10450,7 +10740,8 @@ function setup() { vaultFile(); }
       const additions = [
         { name: '21–29 मिरर (+100) वर्ग', rule: '25²=625 केंद्र: 24↔26(+100), 23↔27(+200), 22↔28(+300), 21↔29(+400) — आखिरी 2 अंक समान!' },
         { name: '41–49 गिनती (16–24) वर्ग', rule: '4x² = (15+x) | (10−x)² ⇒ 41²=1681, 42²=1764 … 49²=2401।' },
-        { name: 'बेस-50 (गोल्डन 25) वर्ग', rule: '26–50 तक: d=50−N ⇒ (25−d) | d² (उदा. 47²=2209, 38²=1444)।' }
+        { name: 'बेस-50 (गोल्डन 25) वर्ग', rule: '26–50 तक: d=50−N ⇒ (25−d) | d² (उदा. 47²=2209, 38²=1444)।' },
+        { name: '1–30 घन: इकाई 2↔8, 3↔7 व DS {1,8,9}', rule: 'पूर्ण घन का DS केवल 1, 8 या 9 होता है। सुपर हुक्स: 11³=1331, 17³=4913, 21³=9261, 25³=15625, 26³=17576, 29³=24389।' }
       ];
       additions.forEach(item => {
         if (!ch3.tricks.some(t => t.name === item.name)) ch3.tricks.push(item);
@@ -10460,9 +10751,9 @@ function setup() { vaultFile(); }
 
   /**
    * 6. मुख्य क्लाउड सेव इंजन:
-   *    (A) Smart Tricks Vault में 4 निमोनिक ट्रिक्स सेव करना (Cloud Synced)
-   *    (B) Smart Study → Calculation & Simplification में 31 Qs टेस्ट सेव करना (Cloud Synced)
-   *    (C) Cloud History (examspark_gemini_history_v1) में पूरा हिंदी टेक्स्ट सेव करना (Cloud Synced)
+   *    (A) Smart Tricks Vault में 7 निमोनिक ट्रिक्स (4 वर्ग + 3 घन) सेव करना (Cloud Synced)
+   *    (B) Smart Study → Calculation & Simplification में 31 Qs वर्ग टेस्ट + 30 Qs घन टेस्ट सेव करना
+   *    (C) Cloud History में वर्ग व घन दोनों के पूरे हिंदी गाइड टेक्स्ट सेव करना
    *    (D) यदि Google Drive Cloud जुड़ा है, तो तुरंत Sync ट्रिगर करना
    */
   async function syncSquaresGuideToCloud(manualTrigger) {
@@ -10472,7 +10763,10 @@ function setup() { vaultFile(); }
       // यदि यूज़र ने मैन्युअल बटन दबाया है तो पुराने डिलीट फ़्लैग हटाएँ
       if (manualTrigger && typeof window.esUndelete === 'function') {
         window.esUndelete({
-          tests: [{ id: TEST_ID, dedupeKey: TEST_ID }],
+          tests: [
+            { id: TEST_ID, dedupeKey: TEST_ID },
+            { id: CUBE_TEST_ID, dedupeKey: CUBE_TEST_ID }
+          ],
           importedSmartTricks: tricks
         });
       }
@@ -10493,7 +10787,7 @@ function setup() { vaultFile(); }
         }
       }
 
-      // (B) Smart Study (Calculation & Simplification) में 31 Qs का पूरा CBT टेस्ट सेव करें
+      // (B) Smart Study (Calculation & Simplification) में 31 Qs वर्ग व 30 Qs घन CBT टेस्ट सेव करें
       if (typeof autoSaveTestToVault === 'function' && (manualTrigger || !isUserDeleted('test', TEST_ID))) {
         const alreadySaved = (typeof savedImporterTests !== 'undefined' && Array.isArray(savedImporterTests))
           && savedImporterTests.some(t => t && (t.id === TEST_ID || t.dedupeKey === TEST_ID));
@@ -10514,15 +10808,32 @@ function setup() { vaultFile(); }
         }
       }
 
-      // (C) पूरा हिंदी गाइड टेक्स्ट Cloud History में सेव करें
+      if (typeof autoSaveTestToVault === 'function' && (manualTrigger || !isUserDeleted('test', CUBE_TEST_ID))) {
+        const cubeAlreadySaved = (typeof savedImporterTests !== 'undefined' && Array.isArray(savedImporterTests))
+          && savedImporterTests.some(t => t && (t.id === CUBE_TEST_ID || t.dedupeKey === CUBE_TEST_ID));
+
+        if (!cubeAlreadySaved || manualTrigger) {
+          autoSaveTestToVault(
+            '🧊 1 से 30 तक के घन (Cubes) निमोनिक मास्टर टेस्ट (30 Qs)',
+            buildCubes30Questions(),
+            {
+              id: CUBE_TEST_ID,
+              dedupeKey: CUBE_TEST_ID,
+              source: '☁️ Mnemonic Cloud Guide',
+              sourceCategory: 'local',
+              chapterId: 'ch_calculation',
+              chapterLocked: true
+            }
+          );
+        }
+      }
+
+      // (C) दोनों हिंदी गाइड Cloud History में सेव करें
       if (typeof window.esAddNote === 'function') {
-        await window.esAddNote({
-          id: CLOUD_NOTE_ID,
-          updatedAt: Date.now(),
-          model: 'Mnemonic Guide (Hindi)',
-          prompt: '20 से 50 तक के वर्ग (Squares) याद करने के आसान निमोनिक ट्रिक्स (हिंदी)',
-          text: FULL_GUIDE_TEXT
-        });
+        await window.esAddNote({ id: CLOUD_NOTE_ID, updatedAt: Date.now(), model: 'Mnemonic Guide (Hindi)',
+          prompt: '20 से 50 तक के वर्ग (Squares) याद करने के आसान निमोनिक ट्रिक्स (हिंदी)', text: FULL_GUIDE_TEXT });
+        await window.esAddNote({ id: CLOUD_CUBE_NOTE_ID, updatedAt: Date.now() + 1, model: 'Mnemonic Guide (Hindi)',
+          prompt: '1 से 30 तक के घन (Cubes) याद करने के आसान निमोनिक ट्रिक्स (हिंदी)', text: FULL_CUBE_GUIDE_TEXT });
       }
 
       // (D) Google Drive Cloud Sync तुरंत ट्रिगर करें (यदि क्लाउड लिंक जुड़ा हो)
@@ -10531,7 +10842,7 @@ function setup() { vaultFile(); }
         const syncBtn = document.getElementById('esSyncNow');
         if (syncBtn) setTimeout(() => syncBtn.click(), 350);
         if (manualTrigger && typeof showToast === 'function') {
-          showToast('☁️ 20–50 वर्ग निमोनिक गाइड, 4 ट्रिक्स व 31 Qs टेस्ट Google Drive में Sync हो रहे हैं!');
+          showToast('☁️ 20–50 वर्ग + 1–30 घन गाइड, 7 ट्रिक्स और दोनों CBT टेस्ट Google Drive में Sync हो रहे हैं!');
         }
       } else if (manualTrigger && typeof showToast === 'function') {
         showToast('✅ इस डिवाइस में सेव हो गया! Google Drive सिंक के लिए नीचे दाईं ओर "☁️ क्लाउड सेव" जोड़ें।');
@@ -10550,7 +10861,7 @@ function setup() { vaultFile(); }
     if (typeof isAppInitialized === 'undefined' || !isAppInitialized) return;
     clearInterval(bootWait);
     renderNotesGuideCard();
-    renderRulesSquaresTable();
+    renderRulesTables();
     attachToChalisaChapter3();
     // Cloud Vault के ready होने के लिए 900ms बाद ऑटो-सेव व सिंक चलाएँ
     setTimeout(() => { syncSquaresGuideToCloud(false); }, 900);
