@@ -8569,13 +8569,16 @@ async function verifyExtractedQuestion(res, images, video) {
     !Number.isInteger(Number(res.ans)) || Number(res.ans) < 0 || Number(res.ans) > 3;
   if (bad) throw new Error('प्रश्न या चारों विकल्प साफ़ नहीं पढ़े गए। साफ़ फ़्रेम कैप्चर करके दोबारा कोशिश करें');
   const check = await callGeminiAPI(
-    `Solve independently. Question: ${res.q_en || res.q_hi}\nOptions (index 0-3): ${JSON.stringify(res.options_en)}\nReturn JSON {"ans": index of the only correct option or -1, "matchesImage": true only if this question and these options are the ones in the ${video ? "attached video" : "LAST image"}}.`,
+    `Solve independently. Question: ${res.q_en || res.q_hi}\nOptions (index 0-3): ${JSON.stringify(res.options_en)}\nReturn JSON {"ans": index of the only correct option or -1, "matchesImage": true only if this question and these options are the ones in the ${video ? "attached video" : "attached images (the question may be in any one of them)"}}.`,
     'You are a strict maths answer checker. Never guess.',
     { type: 'OBJECT', properties: { ans: { type: 'INTEGER' }, matchesImage: { type: 'BOOLEAN' } }, required: ['ans', 'matchesImage'] },
-    { images: images.slice(-1), video, timeoutMs: video ? 180000 : 25000 }
+    { images, video, timeoutMs: video ? 180000 : 60000 }
   );
-  if (Number(check.ans) !== Number(res.ans) || check.matchesImage !== true)
-    throw new Error('दोबारा जाँच में उत्तर या प्रश्न मेल नहीं खाया, इसलिए सेव नहीं किया गया। सिर्फ़ इसी प्रश्न का साफ़ फ़्रेम रखकर दोबारा चलाएँ');
+  const letter = n => ['A', 'B', 'C', 'D'][Number(n)] || 'कोई नहीं';
+  if (check.matchesImage !== true)
+    throw new Error('जाँच में प्रश्न या विकल्प आपके फ़्रेम से मेल नहीं खाए, इसलिए सेव नहीं किया। पुराने फ़्रेम ✕ से हटाएँ और इसी प्रश्न का साफ़ फ़्रेम लें');
+  if (Number(check.ans) !== Number(res.ans))
+    throw new Error(`दो बार हल करने पर अलग उत्तर आया (पहली बार ${letter(res.ans)}, जाँच में ${letter(check.ans)}), इसलिए सेव नहीं किया। हल वाला साफ़ फ़्रेम जोड़कर दोबारा चलाएँ`);
 }
 
 /** Extract Question + Smart Trick directly from Video Keyframes or Screenshots using Gemini Vision */
@@ -9466,6 +9469,97 @@ function setup() { vaultFile(); }
   }, 200);
 })();
 </script>
+<!-- ==================== MX Player जैसा वीडियो आगे-पीछे ==================== -->
+<style>
+#esNav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+#esNav button{background:#1e293b;color:#fff;border:1px solid #475569;border-radius:10px;padding:8px 10px;font-weight:800;font-size:12px}
+#esNav small{width:100%;text-align:center;opacity:.7;font-size:11px}
+#clipVideoEl{touch-action:pan-y;user-select:none}
+#esSeekTip{position:fixed;z-index:100;transform:translate(-50%,-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;pointer-events:none}
+#esSeekTip[hidden]{display:none}
+</style>
+<div id="esSeekTip" hidden></div>
+<script>
+(function () {
+  const video = document.getElementById('clipVideoEl');
+  if (!video) return;
+  const tip = document.getElementById('esSeekTip');
+  let tipTimer;
+  const clock = t => [t / 3600, t / 60 % 60, t % 60].map(n => String(Math.floor(n)).padStart(2, '0')).join(':');
+  function show(text) {
+    const r = video.getBoundingClientRect();
+    tip.style.left = r.left + r.width / 2 + 'px';
+    tip.style.top = r.top + r.height / 2 + 'px';
+    tip.textContent = text;
+    tip.hidden = false;
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => { tip.hidden = true; }, 800);
+  }
+  const clamp = t => Math.max(0, Math.min(video.duration || 0, t));
+  const label = d => (d > 0 ? '+' : '−') + (Math.abs(d) >= 60 ? Math.abs(d) / 60 + ' मिनट' : Math.round(Math.abs(d) * 10) / 10 + ' से.');
+  function seek(d) {
+    if (!video.duration) return;
+    video.currentTime = clamp(video.currentTime + d);
+    show(label(d) + '  •  ' + clock(video.currentTime));
+  }
+  const toggle = () => video.paused ? video.play().catch(() => {}) : video.pause();
+
+  const nav = document.createElement('div');
+  nav.id = 'esNav';
+  [['⏪ 1 मि.', -60], ['−10', -10], ['−5', -5], ['−1', -1], ['⏯', 0], ['+1', 1], ['+5', 5], ['+10', 10], ['1 मि. ⏩', 60]].forEach(([text, d]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = text;
+    b.onclick = () => d ? seek(d) : toggle();
+    nav.appendChild(b);
+  });
+  const help = document.createElement('small');
+  help.textContent = '← → 5 से. • Shift+← → 30 से. • , . बारीक स्टेप • Space चलाएँ/रोकें • C कैप्चर • वीडियो पर बाएँ-दाएँ खींचें';
+  nav.appendChild(help);
+  video.after(nav);
+
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || !video.duration || !video.offsetParent) return;
+    const t = e.target;
+    if (t.isContentEditable || /^(TEXTAREA|SELECT)$/.test(t.tagName) || (t.tagName === 'INPUT' && t.type !== 'checkbox')) return;
+    const step = e.shiftKey ? 30 : 5;
+    const actions = {
+      ArrowLeft: () => seek(-step), ArrowRight: () => seek(step),
+      Comma: () => { video.pause(); seek(-0.1); }, Period: () => { video.pause(); seek(0.1); },
+      Space: toggle, KeyC: () => { if (!e.repeat) captureCurrentVideoFrame(); }
+    };
+    const act = actions[e.code];
+    if (!act) return;
+    e.preventDefault();
+    e.stopPropagation();
+    act();
+  }, true);
+
+  // MX Player की तरह: वीडियो पर बाएँ-दाएँ खींचने से आगे-पीछे
+  let drag = null;
+  video.addEventListener('pointerdown', e => {
+    const r = video.getBoundingClientRect();
+    // नीचे की पट्टी ब्राउज़र के अपने कंट्रोल के लिए छोड़ी है
+    if (!video.duration || e.clientY > r.bottom - 70) return;
+    drag = { x: e.clientX, from: video.currentTime, width: r.width, moved: false };
+    video.setPointerCapture(e.pointerId);
+  });
+  video.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) < 12) return;
+    drag.moved = true;
+    const d = dx / drag.width * 120;
+    video.currentTime = clamp(drag.from + d);
+    show(label(d) + '  •  ' + clock(video.currentTime));
+  });
+  let swiped = false;
+  const end = () => { swiped = !!(drag && drag.moved); drag = null; };
+  video.addEventListener('pointerup', end);
+  video.addEventListener('pointercancel', end);
+  video.addEventListener('click', e => { if (swiped) { e.preventDefault(); swiped = false; } }, true);
+})();
+</script>
 <!-- ==================== फुल स्क्रीन वीडियो कैप्चर मोड ==================== -->
 <div id="esFs" hidden>
   <div class="es-bar">
@@ -9493,7 +9587,7 @@ function setup() { vaultFile(); }
   if (!video) return;
   // ब्राउज़र का अपना वीडियो फुल स्क्रीन बटन हटाया, क्योंकि उसमें कैप्चर बटन नहीं दिखता
   video.setAttribute('controlsList', 'nofullscreen');
-  const controls = video.nextElementSibling;
+  const controls = document.querySelector('button[onclick="captureCurrentVideoFrame()"]').parentElement;
   const open = document.createElement('button');
   open.type = 'button';
   open.id = 'esFsOpen';
@@ -9512,7 +9606,7 @@ function setup() { vaultFile(); }
   function openFs() {
     const grid = $('extractedFramesGrid');
     // क्रम: स्क्रीनशॉट ऊपर, फिर वीडियो और बटन, नीचे Gemini का टेक्स्ट
-    [grid, video, controls, $('btnVideoAutoExtract'), $('importerStatus'), $('importerResultBox')].forEach(move);
+    [grid, video, $('esNav'), controls, $('btnVideoAutoExtract'), $('importerStatus'), $('importerResultBox')].forEach(move);
     box.hidden = false;
   }
   function closeFs() {
