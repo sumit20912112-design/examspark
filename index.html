@@ -6903,7 +6903,7 @@ Provide mathematically 100% verified answer, option-by-option elimination table 
     /** यह पक्का करता है कि Studio Smart Trick Vault की हर Video/YT/Screenshot क्लिप ट्रिक Smart Study में मौजूद हो */
     function syncClipTricksToSavedTests(showFeedback = false) {
       let addedCount = 0;
-      const validTricks = (importedSmartTricks || []).filter(t => t && t.id && t.question);
+      const validTricks = (importedSmartTricks || []).filter(t => t && t.id && t.question && t.sourceType !== 'Mnemonic Cloud Guide');
 
       validTricks.forEach(tr => {
         const expectedDedupe = `trick_single_${tr.id}`;
@@ -9369,6 +9369,16 @@ function setup() { vaultFile(); }
     if (!ok) write(HIST, history_);
   }
 
+  // बाहरी नोट को cloud history में जोड़ें (ताकि sync उसे overwrite न करे)
+  window.esAddNote = async function (note) {
+    await histLoaded;
+    if (history_.some(h => h.id === note.id)) return;
+    mergeHistory([note]);
+    await saveHistory();
+    render();
+    schedule();
+  };
+
   const originalCall = callGeminiAPI;
   callGeminiAPI = async function (userPrompt, systemPrompt, schema, options) {
     const result = await originalCall.apply(this, arguments);
@@ -10034,6 +10044,517 @@ function setup() { vaultFile(); }
   window.addEventListener('es-bank', addPicker);
   renderChalisaTab();
   if (window.esBank) window.dispatchEvent(new Event('es-bank'));
+})();
+</script>
+<!-- ==================== 20 से 50 तक के वर्ग (Squares) निमोनिक ट्रिक्स + Cloud Auto-Save Add-On ==================== -->
+<!-- इसे अपने index.html में </body> टैग के ठीक ऊपर पेस्ट करें -->
+<script>
+(function () {
+  'use strict';
+
+  /**
+   * 20 से 50 तक के वर्ग (Squares) निमोनिक डेटा (100% सटीक, हिंदी में)
+   * प्रत्येक संख्या के लिए समूह (group), निमोनिक संकेत (hint) और 2-सेकंड ट्रिक शामिल है।
+   */
+  const SQUARES_20_50 = [
+    { n: 20, grp: 'शून्य पैटर्न', hint: '2² = 4 और दो शून्य', trick: '2² = 4 के आगे 00 लगाएँ ⇒ 400।' },
+    { n: 21, grp: 'मिरर (+100)', hint: '12² = 144 का उल्टा', trick: '12² = 144 का बिल्कुल उल्टा ⇒ 441 (29² से 400 कम)।' },
+    { n: 22, grp: 'मिरर (+100)', hint: 'पैलिंड्रोम (4-8-4)', trick: 'आगे-पीछे से एक समान पैलिंड्रोम संख्या ⇒ 484 (28² से 300 कम)।' },
+    { n: 23, grp: 'मिरर (+100)', hint: '27² की जोड़ी (अंत में 29)', trick: '25 से 2 कम ⇒ 27² (729) से 200 कम ⇒ 529।' },
+    { n: 24, grp: 'मिरर (+100)', hint: '26² से 100 कम (अंत में 76)', trick: '25 से 1 कम ⇒ 26² (676) से 100 कम ⇒ 576।' },
+    { n: 25, grp: 'इकाई अंक 5', hint: '2 × 3 = 6, आगे 25', trick: 'इकाई 5 ट्रिक: 2 × 3 = 6 और अंत में 25 ⇒ 625 (केंद्र संख्या)।' },
+    { n: 26, grp: 'मिरर (+100)', hint: '24² + 100 (576 + 100)', trick: 'मिरर ट्रिक: 24² = 576 में 100 जोड़ें ⇒ 676 (बेस-50: d=24 → 25−24=1, 24²=576 → 1+5=6 | 76)।' },
+    { n: 27, grp: 'मिरर (+100)', hint: '23² + 200 (या 9³)', trick: 'मिरर ट्रिक: 23² = 529 में 200 जोड़ें ⇒ 729 (यह 9³ भी है!)।' },
+    { n: 28, grp: 'मिरर (+100)', hint: '22² + 300 (484 + 300)', trick: 'मिरर ट्रिक: 22² = 484 में 300 जोड़ें ⇒ 784।' },
+    { n: 29, grp: 'मिरर (+100)', hint: '21² + 400 (441 + 400)', trick: 'मिरर ट्रिक: 21² = 441 में 400 जोड़ें ⇒ 841।' },
+    { n: 30, grp: 'शून्य पैटर्न', hint: '3² = 9 और दो शून्य', trick: '3² = 9 के आगे 00 लगाएँ ⇒ 900।' },
+    { n: 31, grp: 'विज़ुअल हुक', hint: '13² = 169 का उल्टा', trick: 'उल्टा ट्रिक: जैसे 12²→21², वैसे 13² = 169 का उल्टा ⇒ 961।' },
+    { n: 32, grp: 'विज़ुअल हुक', hint: '1 GB = 1024 MB (2¹⁰)', trick: 'मोबाइल/कंप्यूटर हुक: 1 GB = 1024 MB ⇒ 32² = 1024।' },
+    { n: 33, grp: 'विज़ुअल हुक', hint: '10 के बाद लगातार 8-9', trick: '10-89 हुक: 10 के आगे 8 और 9 लगातार ⇒ 1089।' },
+    { n: 34, grp: 'विज़ुअल हुक', hint: '11 और 56 की जोड़ी', trick: '11-56 हुक: "11 खिलाड़ी, 56 रन" ⇒ 1156 (बेस-50: d=16 → 9+2=11 | 56)।' },
+    { n: 35, grp: 'इकाई अंक 5', hint: 'क्रिसमस तारीख (12/25)', trick: '3 × 4 = 12, आगे 25 (क्रिसमस 12/25) ⇒ 1225।' },
+    { n: 36, grp: 'विज़ुअल हुक', hint: '1300 से 4 कम (या 6⁴)', trick: '1300 − 4 = 1296 (यह 6⁴ भी होता है)।' },
+    { n: 37, grp: 'विज़ुअल हुक', hint: '13 के साथ 69 (3,6,9 पैटर्न)', trick: '3 के पहाड़े का हुक: 13 के आगे 69 (3, 6, 9) ⇒ 1369।' },
+    { n: 38, grp: 'विज़ुअल हुक', hint: '1 के साथ तीन बार 4 (1-4-4-4)', trick: 'ट्रिपल फोर हुक: 1 के बाद 444 ⇒ 1444 (बेस-50: 25−12=13, +1 हासिल = 14 | 44)।' },
+    { n: 39, grp: 'विज़ुअल हुक', hint: '15 के आगे 21 (1500 + 21)', trick: '15-21 हुक: 1500 + 21 ⇒ 1521 (बेस-50: 25−11=14, +1 हासिल = 15 | 21)।' },
+    { n: 40, grp: 'शून्य पैटर्न', hint: '4² = 16 और दो शून्य', trick: '4² = 16 के आगे 00 लगाएँ ⇒ 1600।' },
+    { n: 41, grp: '41–49 गिनती', hint: '16 और 9² (81)', trick: 'गिनती पैटर्न: पहला भाग 15+1 = 16, आखिरी 9² = 81 ⇒ 1681।' },
+    { n: 42, grp: '41–49 गिनती', hint: '17 और 8² (64)', trick: 'गिनती पैटर्न: पहला भाग 15+2 = 17, आखिरी 8² = 64 ⇒ 1764।' },
+    { n: 43, grp: '41–49 गिनती', hint: '18 और 7² (49)', trick: 'गिनती पैटर्न: पहला भाग 15+3 = 18, आखिरी 7² = 49 ⇒ 1849।' },
+    { n: 44, grp: '41–49 गिनती', hint: '19 और 6² (36)', trick: 'गिनती पैटर्न: पहला भाग 15+4 = 19, आखिरी 6² = 36 ⇒ 1936।' },
+    { n: 45, grp: '41–49 गिनती', hint: '20 और 5² (साल 2025!)', trick: 'इकाई 5 व गिनती ट्रिक: 4×5 = 20, आगे 25 ⇒ 2025।' },
+    { n: 46, grp: '41–49 गिनती', hint: '21 और 4² (16)', trick: 'गिनती पैटर्न: पहला भाग 15+6 = 21, आखिरी 4² = 16 ⇒ 2116।' },
+    { n: 47, grp: '41–49 गिनती', hint: '22 और 3² (09)', trick: 'गिनती पैटर्न: पहला भाग 15+7 = 22, आखिरी 3² = 09 ⇒ 2209।' },
+    { n: 48, grp: '41–49 गिनती', hint: '23 और 2² (04)', trick: 'गिनती पैटर्न: पहला भाग 15+8 = 23, आखिरी 2² = 04 ⇒ 2304।' },
+    { n: 49, grp: '41–49 गिनती', hint: '24 और 1² (01)', trick: 'गिनती पैटर्न: पहला भाग 15+9 = 24, आखिरी 1² = 01 ⇒ 2401।' },
+    { n: 50, grp: 'शून्य पैटर्न', hint: '5² = 25 और दो शून्य', trick: '5² = 25 के आगे 00 लगाएँ ⇒ 2500।' }
+  ];
+
+  // क्लाउड व लोकल स्टोरेज पहचान कुंजियाँ (Duplicate रोकने के लिए स्थिर IDs)
+  const TEST_ID = 'squares_20_50_mnemonic_test_v1';
+  const CLOUD_NOTE_ID = 'g_squares_20_50_mnemonics_hi';
+  const DEL_KEY = 'examspark_cloud_deleted_v1';
+  const CFG_KEY = 'examspark_cloud_cfg_v1';
+
+  const esc = s => (typeof escapeHtml === 'function')
+    ? escapeHtml(s)
+    : String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const calcDS = v => (typeof ds === 'function')
+    ? ds(v)
+    : (String(v).replace(/[^0-9]/g, '').split('').reduce((a, b) => a + Number(b), 0) % 9 || 9);
+
+  function readJson(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; }
+  }
+
+  function isUserDeleted(kind, id) {
+    const del = readJson(DEL_KEY, {});
+    const rec = del[kind + ':' + id];
+    return !!(rec && !rec.off);
+  }
+
+  /**
+   * 1. संपूर्ण हिंदी गाइड का सादा टेक्स्ट (Google Drive Cloud Note व कॉपी के लिए)
+   */
+  const FULL_GUIDE_TEXT = [
+    '# 20 से 50 तक के वर्ग (Squares) याद करने के आसान निमोनिक ट्रिक्स',
+    '',
+    '1. समूह 1 (21 से 29): "मिरर और +100" ट्रिक (केंद्र = 25² = 625)',
+    '- 24² = 576  |  26² = 676 (+100)',
+    '- 23² = 529  |  27² = 729 (+200, 9³ भी)',
+    '- 22² = 484  |  28² = 784 (+300, 484 पैलिंड्रोम)',
+    '- 21² = 441  |  29² = 841 (+400, 12²=144 का उल्टा)',
+    '',
+    '2. समूह 2 (41 से 49): "16 से 24 गिनती" का जादुई पैटर्न',
+    '- शुरुआत के 2 अंक: 16 से 24 सीधी गिनती (15 + इकाई अंक)',
+    '- आखिरी 2 अंक: 9² से 1² उल्टा वर्ग (81, 64, 49, 36, 25, 16, 09, 04, 01)',
+    '- 41²=1681, 42²=1764, 43²=1849, 44²=1936, 45²=2025, 46²=2116, 47²=2209, 48²=2304, 49²=2401',
+    '',
+    '3. समूह 3 (31 से 39): विज़ुअल और स्टोरी हुक्स',
+    '- 31² = 961 (13² = 169 का उल्टा)',
+    '- 32² = 1024 (1 GB = 1024 MB)',
+    '- 33² = 1089 (10 के बाद 8-9)',
+    '- 34² = 1156 (11 खिलाड़ी, 56 रन)',
+    '- 35² = 1225 (क्रिसमस तारीख 12/25)',
+    '- 36² = 1296 (1300 से 4 कम / 6⁴)',
+    '- 37² = 1369 (13 के आगे 69 — 3,6,9 पैटर्न)',
+    '- 38² = 1444 (1 के साथ तीन बार 4)',
+    '- 39² = 1521 (1500 + 21)',
+    '',
+    '4. यूनिवर्सल बैकअप ट्रिक: "बेस-50" विधि (26 से 50 तक)',
+    '- d = 50 − N  |  पहला हिस्सा = 25 − d  |  आखिरी 2 अंक = d² (3 अंक आने पर हासिल जोड़ें)',
+    '- उदाहरण: 47² → d=3 → (25−3) | 09 = 2209 ; 38² → d=12 → (25−12)+1 | 44 = 1444',
+    '',
+    '5. इकाई अंक 5 वाली ट्रिक (25, 35, 45): n × (n+1) | 25',
+    '- 25² = 625, 35² = 1225, 45² = 2025',
+    '',
+    '6. 5-मिनट अभ्यास योजना:',
+    '- दिन 1: 21–29 मिरर जोड़े + 41–49 गिनती पैटर्न।',
+    '- दिन 2: 31–39 विज़ुअल हुक्स बिना देखे लिखें।',
+    '- टेस्ट: रैंडम संख्याओं का Testbook CBT मॉक दें और अटकने पर बेस-50 ट्रिक लगाएँ।'
+  ].join('\n');
+
+  /**
+   * 2. चारों निमोनिक समूहों को Smart Trick Vault (Cloud Synced) के लिए तैयार करना
+   */
+  function buildMnemonicSmartTricks() {
+    return [
+      {
+        id: 'custom_trick_sq20_29_mirror',
+        sourceType: 'Mnemonic Cloud Guide',
+        sourceUrl: '',
+        timestamp: '21²–29²',
+        trickTitle: '21 से 29 वर्ग: मिरर और +100/+200/+300/+400 ट्रिक',
+        shortCheat: '21–29 Mirror: 24↔26(+100), 23↔27(+200), 22↔28(+300), 21↔29(+400)',
+        rule_hi: 'केंद्र 25 (25²=625) से बराबर दूरी की संख्याओं के आखिरी 2 अंक समान होते हैं और अंतर क्रमशः 100, 200, 300, 400 होता है: 24²=576→26²=676, 23²=529→27²=729, 22²=484→28²=784, 21²=441→29²=841।',
+        rule_en: 'Centered at 25²=625, equidistant pairs share the same last 2 digits and differ by 100, 200, 300, 400 (24↔26, 23↔27, 22↔28, 21↔29).',
+        question: {
+          q_hi: 'मिरर (+100/+200) निमोनिक ट्रिक से बताइए: यदि 23² = 529 है, तो 27² का मान क्या होगा?',
+          q_en: 'Using the Mirror (+200) mnemonic: if 23² = 529, what is 27²?',
+          options_hi: ['629', '729', '829', '719'],
+          options_en: ['629', '729', '829', '719'],
+          ans: 1,
+          rawVals: [629, 729, 829, 719],
+          optionDS: [8, 9, 1, 8],
+          extraTagPerOpt: ['+100 ❌', '529+200=729 ✅', '+300 ❌', 'अंतिम 19 ❌'],
+          ruleBadge: '25 से ±2 दूरी ⇒ अंतर 200',
+          tag: '20–50 Squares • मिरर ट्रिक',
+          trick_hi: '23 और 27 दोनों 25 से 2 की दूरी पर हैं ⇒ आखिरी 2 अंक 29 समान रहेंगे और 529 + 200 = 729 (यह 9³ भी है) ✅!',
+          trick_en: 'Both 23 and 27 are 2 away from 25 ⇒ same ending 29 and 529 + 200 = 729 ✅!',
+          exp_hi: '27 × 27 = 729 (23² + 200)।',
+          exp_en: '27 × 27 = 729 (23² + 200).'
+        }
+      },
+      {
+        id: 'custom_trick_sq41_49_count',
+        sourceType: 'Mnemonic Cloud Guide',
+        sourceUrl: '',
+        timestamp: '41²–49²',
+        trickTitle: '41 से 49 वर्ग: 16–24 सीधी गिनती + 9² से 1² उल्टा वर्ग',
+        shortCheat: '4x² = (15+x) | (10−x)² ⇒ 41²=1681 … 49²=2401',
+        rule_hi: '41 से 49 के किसी भी वर्ग 4x² के शुरुआत के 2 अंक = 15 + x (16 से 24 सीधी गिनती) और आखिरी 2 अंक = (10 − x)² (81, 64, 49, 36, 25, 16, 09, 04, 01) होते हैं।',
+        rule_en: 'For any 4x² (41–49), first 2 digits = 15 + x (16..24) and last 2 digits = (10 − x)² (81..01).',
+        question: {
+          q_hi: '"16 से 24 गिनती" निमोनिक पैटर्न से 47² का मान 1 सेकंड में ज्ञात कीजिए।',
+          q_en: 'Using the 16–24 counting mnemonic pattern, find 47² in 1 second.',
+          options_hi: ['2109', '2209', '2309', '2219'],
+          options_en: ['2109', '2209', '2309', '2219'],
+          ans: 1,
+          rawVals: [2109, 2209, 2309, 2219],
+          optionDS: [3, 4, 5, 5],
+          extraTagPerOpt: ['15+7≠21 ❌', '22 | 3²=09 ✅', '15+7≠23 ❌', '3²=09 ❌'],
+          ruleBadge: '4x² = (15+x) | (10−x)²',
+          tag: '20–50 Squares • 41–49 पैटर्न',
+          trick_hi: 'पहला हिस्सा = 15 + 7 = 22; आखिरी हिस्सा = (50 − 47)² = 3² = 09 ⇒ सीधे 2209 ✅!',
+          trick_en: 'First part = 15 + 7 = 22; last part = 3² = 09 ⇒ 2209 ✅!',
+          exp_hi: '47 × 47 = 2209।',
+          exp_en: '47 × 47 = 2209.'
+        }
+      },
+      {
+        id: 'custom_trick_sq31_39_visual',
+        sourceType: 'Mnemonic Cloud Guide',
+        sourceUrl: '',
+        timestamp: '31²–39²',
+        trickTitle: '31 से 39 वर्ग: विज़ुअल व स्टोरी हुक्स (1024, 1225, 1444)',
+        shortCheat: '31²=961, 32²=1024(1GB), 35²=1225(क्रिसमस), 38²=1444(तीन 4)',
+        rule_hi: '31²=961 (13² उल्टा), 32²=1024 (1GB=1024MB), 33²=1089 (10-8-9), 34²=1156 (11 खिलाड़ी 56 रन), 35²=1225 (क्रिसमस 12/25), 36²=1296 (1300−4), 37²=1369 (3,6,9), 38²=1444 (तीन बार 4), 39²=1521 (1500+21)।',
+        rule_en: 'Visual hooks: 31²=961, 32²=1024 (1GB), 33²=1089, 34²=1156, 35²=1225 (12/25), 36²=1296, 37²=1369, 38²=1444, 39²=1521.',
+        question: {
+          q_hi: 'विज़ुअल हुक (ट्रिपल फोर) से बताइए: 38² का मान कितना होता है?',
+          q_en: 'Using the Triple-Four visual hook, what is the value of 38²?',
+          options_hi: ['1344', '1424', '1444', '1544'],
+          options_en: ['1344', '1424', '1444', '1544'],
+          ans: 2,
+          rawVals: [1344, 1424, 1444, 1544],
+          optionDS: [3, 2, 4, 5],
+          extraTagPerOpt: ['DS=3 ❌', 'अंतिम 24 ❌', '1-4-4-4 ✅', 'DS=5 ❌'],
+          ruleBadge: 'विज़ुअल हुक: 1 के साथ तीन बार 4',
+          tag: '20–50 Squares • 31–39 हुक',
+          trick_hi: 'ट्रिपल फोर हुक: 38² = 1-4-4-4 (1444)। बेस-50 जाँच: d=12 ⇒ 25−12=13, 12²=144 (1 हासिल) ⇒ 1444 ✅!',
+          trick_en: 'Triple Four hook: 38² = 1444. Base-50 check: 25−12=13 plus carry 1 from 144 ⇒ 1444 ✅!',
+          exp_hi: '38 × 38 = 1444।',
+          exp_en: '38 × 38 = 1444.'
+        }
+      },
+      {
+        id: 'custom_trick_sq26_50_base50',
+        sourceType: 'Mnemonic Cloud Guide',
+        sourceUrl: '',
+        timestamp: '26²–50²',
+        trickTitle: 'बेस-50 यूनिवर्सल बैकअप ट्रिक (गोल्डन नंबर 25)',
+        shortCheat: 'Base-50 (26–50): d=50−N ⇒ (25−d) | d²',
+        rule_hi: '26 से 50 के बीच किसी संख्या N के लिए d = 50 − N निकालें। पहला भाग = 25 − d तथा आखिरी 2 अंक = d² रखें (d² में 3 अंक होने पर पहला अंक आगे हासिल जोड़ें)।',
+        rule_en: 'For any N in 26–50: let d = 50 − N. First part = 25 − d, last 2 digits = d² (carry hundreds digit if d² ≥ 100).',
+        question: {
+          q_hi: 'बेस-50 (गोल्डन नंबर 25) विधि से 39² का मान ज्ञात कीजिए।',
+          q_en: 'Using the Base-50 (Golden 25) method, find the value of 39².',
+          options_hi: ['1521', '1421', '1511', '1621'],
+          options_en: ['1521', '1421', '1511', '1621'],
+          ans: 0,
+          rawVals: [1521, 1421, 1511, 1621],
+          optionDS: [9, 8, 8, 1],
+          extraTagPerOpt: ['14+1 | 21 ✅', 'हासिल भूले ❌', 'आखिरी अंक गलत ❌', 'DS=1 ❌'],
+          ruleBadge: 'Base-50: d=11 ⇒ (25−11)+1 | 21',
+          tag: '20–50 Squares • बेस-50 ट्रिक',
+          trick_hi: 'd = 50 − 39 = 11 ⇒ पहला भाग 25 − 11 = 14 और 11² = 121 (1 आगे हासिल) ⇒ 1521 (DS=9) ✅!',
+          trick_en: 'd = 50 − 39 = 11 ⇒ 25 − 11 = 14, plus carry 1 from 121 ⇒ 1521 ✅!',
+          exp_hi: '39 × 39 = 1521।',
+          exp_en: '39 × 39 = 1521.'
+        }
+      }
+    ];
+  }
+
+  /**
+   * 3. सभी 31 वर्गों (20² से 50²) का स्थिर (Deterministic) Testbook CBT प्रैक्टिस सेट बनाना
+   * (स्थिर विकल्प ताकि Cloud Sync में हर डिवाइस पर समान contentHash रहे और डुप्लिकेट न बने)
+   */
+  function buildSquares31Questions() {
+    return SQUARES_20_50.map(item => {
+      const n = item.n;
+      const ansVal = n * n;
+      const ansIdx = (n * 3 + 1) % 4;
+      const offsets = (n >= 21 && n <= 29)
+        ? [100, -100, 10, -10, 20, -20]
+        : (n >= 41 && n <= 49)
+          ? [100, -100, 10, -10, 20, -20]
+          : [10, -10, 20, -20, 40, -40];
+
+      const wrong = [];
+      for (let i = 0; i < offsets.length && wrong.length < 3; i++) {
+        const cand = ansVal + offsets[i];
+        if (cand > 0 && cand !== ansVal && !wrong.includes(cand)) wrong.push(cand);
+      }
+      const rawVals = wrong.slice();
+      rawVals.splice(ansIdx, 0, ansVal);
+      const opts = rawVals.map(String);
+
+      return {
+        q_hi: `निमोनिक ट्रिक से बताइए: ${n}² का सटीक मान क्या होगा?`,
+        q_en: `Using mnemonic trick, what is the exact value of ${n}²?`,
+        options_hi: opts,
+        options_en: opts,
+        ans: ansIdx,
+        rawVals,
+        optionDS: rawVals.map(calcDS),
+        extraTagPerOpt: rawVals.map(v => v === ansVal ? `${item.hint} ✅` : `DS=${calcDS(v)} ❌`),
+        ruleBadge: `${item.grp}: ${item.hint}`,
+        tag: `20–50 Squares • ${item.grp}`,
+        trick_hi: `निमोनिक ट्रिक (${item.grp}): ${item.trick}`,
+        trick_en: `Mnemonic (${item.grp}): ${n}² = ${ansVal} (${item.hint}).`,
+        exp_hi: `सत्यापन: ${n} × ${n} = ${ansVal} (इकाई अंक = ${ansVal % 10}, DS = ${calcDS(ansVal)})।`,
+        exp_en: `Verification: ${n} × ${n} = ${ansVal} (Unit = ${ansVal % 10}, DS = ${calcDS(ansVal)}).`
+      };
+    });
+  }
+
+  /**
+   * 4. Notes Read टैब में सुंदर हिंदी निमोनिक गाइड + क्लाउड सेव/प्रैक्टिस बटन जोड़ना
+   */
+  // 1–9 नियम & DS Guide टैब में वर्ग-ट्रिक्स की टेबल
+  function renderRulesSquaresTable() {
+    const view = document.getElementById('view-rules');
+    if (!view || document.getElementById('esSqRulesTable')) return;
+    const b = 'border border-slate-300 dark:border-slate-700 px-2.5 py-2';
+    const rows = SQUARES_20_50.map(x => `<tr>
+      <td class="${b} text-center font-bold whitespace-nowrap">${x.n}²</td>
+      <td class="${b} text-center font-black text-emerald-600 dark:text-emerald-400">${x.n * x.n}</td>
+      <td class="${b} font-bold">${escapeHtml(x.grp)}</td>
+      <td class="${b}">${escapeHtml(x.trick)}</td></tr>`).join('');
+    const box = document.createElement('div');
+    box.id = 'esSqRulesTable';
+    box.className = 'p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4';
+    box.innerHTML = `<h2 class="text-base sm:text-lg font-extrabold">🧠 20 से 50 तक के वर्ग — निमोनिक ट्रिक्स टेबल</h2>
+      <div class="overflow-x-auto"><table class="w-full text-xs">
+        <thead><tr class="bg-slate-100 dark:bg-slate-800">${['वर्ग','मान','समूह','याद रखने की ट्रिक'].map(h => `<th class="${b}">${h}</th>`).join('')}</tr></thead>
+        <tbody>${rows}</tbody></table></div>`;
+    view.prepend(box);
+  }
+
+  function renderNotesGuideCard() {
+    const notesHost = document.getElementById('notesRead');
+    if (!notesHost) return;
+    const old = document.getElementById('esSq2050NoteCard');
+    if (old) old.remove();
+
+    const rowsHtml = SQUARES_20_50.map(it =>
+      `<tr>
+        <td class="border border-slate-300 dark:border-slate-700 px-2.5 py-1 font-bold text-center">${it.n}²</td>
+        <td class="border border-slate-300 dark:border-slate-700 px-2.5 py-1 font-black text-center text-emerald-700 dark:text-emerald-300">${it.n * it.n}</td>
+        <td class="border border-slate-300 dark:border-slate-700 px-2.5 py-1 text-xs">${esc(it.hint)}</td>
+      </tr>`
+    ).join('');
+
+    const card = document.createElement('article');
+    card.id = 'esSq2050NoteCard';
+    card.className = 'col-span-full p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-emerald-500/40 space-y-4';
+    card.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-black">☁️ Cloud-Synced Mnemonic Guide</span>
+          <h3 class="text-base sm:text-lg font-black text-amber-700 dark:text-amber-300 mt-1">
+            🧠 20 से 50 तक के वर्ग (Squares) याद करने के आसान निमोनिक ट्रिक्स
+          </h3>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="esSqCloudSaveBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
+            ☁️ क्लाउड में सेव / Sync करें
+          </button>
+          <button type="button" id="esSqPracticeBtn" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">
+            ▶️ 31 Qs Testbook मॉक खेलें
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/25 space-y-1">
+          <div class="font-black text-indigo-700 dark:text-indigo-300">1. समूह 1 (21–29): "मिरर और +100" ट्रिक</div>
+          <p>केंद्र <strong>25² = 625</strong>। बराबर दूरी वाले जोड़ों के आखिरी 2 अंक समान होते हैं:</p>
+          <p>• <strong>24²=576</strong> ↔ <strong>26²=676</strong> (+100)</p>
+          <p>• <strong>23²=529</strong> ↔ <strong>27²=729</strong> (+200, 9³ भी)</p>
+          <p>• <strong>22²=484</strong> ↔ <strong>28²=784</strong> (+300, पैलिंड्रोम)</p>
+          <p>• <strong>21²=441</strong> ↔ <strong>29²=841</strong> (+400, 12² का उल्टा)</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 space-y-1">
+          <div class="font-black text-amber-700 dark:text-amber-300">2. समूह 2 (41–49): "16 से 24 गिनती" पैटर्न</div>
+          <p>• <strong>शुरुआत के 2 अंक:</strong> 16 से 24 सीधी गिनती (<strong>15 + इकाई अंक</strong>)</p>
+          <p>• <strong>आखिरी 2 अंक:</strong> 9² से 1² उल्टा वर्ग (81, 64, 49, 36, 25, 16, 09, 04, 01)</p>
+          <p>• जैसे: 41²=<strong>1681</strong>, 45²=<strong>2025</strong>, 47²=<strong>2209</strong>, 49²=<strong>2401</strong></p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-fuchsia-500/10 border border-fuchsia-500/25 space-y-1">
+          <div class="font-black text-fuchsia-700 dark:text-fuchsia-300">3. समूह 3 (31–39): विज़ुअल और स्टोरी हुक्स</div>
+          <p>• <strong>31²=961</strong> (13² उल्टा) • <strong>32²=1024</strong> (1 GB = 1024 MB)</p>
+          <p>• <strong>33²=1089</strong> (10-8-9) • <strong>34²=1156</strong> (11 खिलाड़ी, 56 रन)</p>
+          <p>• <strong>35²=1225</strong> (क्रिसमस 12/25) • <strong>36²=1296</strong> (1300−4)</p>
+          <p>• <strong>37²=1369</strong> (3,6,9) • <strong>38²=1444</strong> (तीन 4) • <strong>39²=1521</strong> (1500+21)</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-1">
+          <div class="font-black text-emerald-700 dark:text-emerald-300">4. बेस-50 बैकअप (26–50) व इकाई-5 ट्रिक</div>
+          <p>• <strong>बेस-50 (गोल्डन 25):</strong> d = 50 − N ⇒ पहला भाग <strong>(25 − d)</strong> | आखिरी 2 अंक <strong>d²</strong> (3 अंक आएँ तो हासिल जोड़ें)।</p>
+          <p>• उदाहरण: 47² → 22|09 = <strong>2209</strong> ; 38² → (13+1)|44 = <strong>1444</strong></p>
+          <p>• <strong>इकाई अंक 5:</strong> n×(n+1)|25 ⇒ 25²=<strong>625</strong>, 35²=<strong>1225</strong>, 45²=<strong>2025</strong></p>
+        </div>
+      </div>
+
+      <details class="rounded-xl border border-slate-200 dark:border-slate-700 p-3">
+        <summary class="cursor-pointer text-xs sm:text-sm font-black text-indigo-600 dark:text-indigo-400">
+          📋 संपूर्ण क्विक-रिवीज़न चार्ट खोलें (20² से 50² — सभी 31 वर्ग)
+        </summary>
+        <div class="overflow-x-auto mt-3">
+          <table class="w-full text-xs">
+            <thead>
+              <tr class="bg-slate-100 dark:bg-slate-800">
+                <th class="border border-slate-300 dark:border-slate-700 px-2.5 py-1.5">वर्ग</th>
+                <th class="border border-slate-300 dark:border-slate-700 px-2.5 py-1.5">मान</th>
+                <th class="border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-left">याद रखने का निमोनिक / संकेत</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </details>
+
+      <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/70 text-xs font-semibold leading-relaxed">
+        <strong>⏱️ 5-मिनट अभ्यास योजना:</strong> (दिन 1) 21–29 मिरर जोड़े व 41–49 गिनती पैटर्न दोहराएँ → (दिन 2) 31–39 विज़ुअल हुक्स बिना देखे लिखें → (टेस्ट) ऊपर <strong>"31 Qs Testbook मॉक खेलें"</strong> से स्पीड टेस्ट दें!
+      </div>
+    `;
+
+    notesHost.prepend(card);
+
+    // बटन इवेंट्स जोड़ें
+    document.getElementById('esSqCloudSaveBtn')?.addEventListener('click', () => {
+      syncSquaresGuideToCloud(true);
+    });
+    document.getElementById('esSqPracticeBtn')?.addEventListener('click', () => {
+      syncSquaresGuideToCloud(false).then(() => {
+        if (typeof openSavedTestInQuiz === 'function') {
+          openSavedTestInQuiz(TEST_ID);
+        }
+      });
+    });
+  }
+
+  /**
+   * 5. Inspector Chalisa के Chapter 3 (Multiplication / Squares) में निमोनिक ट्रिक्स जोड़ना
+   */
+  function attachToChalisaChapter3() {
+    try {
+      if (typeof INSPECTOR_CHALISA_CHAPTERS === 'undefined' || !Array.isArray(INSPECTOR_CHALISA_CHAPTERS)) return;
+      const ch3 = INSPECTOR_CHALISA_CHAPTERS.find(c => c.id === 'ic_multiplication');
+      if (!ch3 || !Array.isArray(ch3.tricks)) return;
+      const additions = [
+        { name: '21–29 मिरर (+100) वर्ग', rule: '25²=625 केंद्र: 24↔26(+100), 23↔27(+200), 22↔28(+300), 21↔29(+400) — आखिरी 2 अंक समान!' },
+        { name: '41–49 गिनती (16–24) वर्ग', rule: '4x² = (15+x) | (10−x)² ⇒ 41²=1681, 42²=1764 … 49²=2401।' },
+        { name: 'बेस-50 (गोल्डन 25) वर्ग', rule: '26–50 तक: d=50−N ⇒ (25−d) | d² (उदा. 47²=2209, 38²=1444)।' }
+      ];
+      additions.forEach(item => {
+        if (!ch3.tricks.some(t => t.name === item.name)) ch3.tricks.push(item);
+      });
+    } catch (e) {}
+  }
+
+  /**
+   * 6. मुख्य क्लाउड सेव इंजन:
+   *    (A) Smart Tricks Vault में 4 निमोनिक ट्रिक्स सेव करना (Cloud Synced)
+   *    (B) Smart Study → Calculation & Simplification में 31 Qs टेस्ट सेव करना (Cloud Synced)
+   *    (C) Cloud History (examspark_gemini_history_v1) में पूरा हिंदी टेक्स्ट सेव करना (Cloud Synced)
+   *    (D) यदि Google Drive Cloud जुड़ा है, तो तुरंत Sync ट्रिगर करना
+   */
+  async function syncSquaresGuideToCloud(manualTrigger) {
+    try {
+      const tricks = buildMnemonicSmartTricks();
+
+      // यदि यूज़र ने मैन्युअल बटन दबाया है तो पुराने डिलीट फ़्लैग हटाएँ
+      if (manualTrigger && typeof window.esUndelete === 'function') {
+        window.esUndelete({
+          tests: [{ id: TEST_ID, dedupeKey: TEST_ID }],
+          importedSmartTricks: tricks
+        });
+      }
+
+      // (A) Smart Trick Vault में सेव करें (ऑटोमैटिक Cloud Sync के लिए)
+      let tricksAdded = false;
+      if (typeof importedSmartTricks !== 'undefined' && Array.isArray(importedSmartTricks)) {
+        tricks.forEach(tr => {
+          if (!manualTrigger && isUserDeleted('trick', tr.id)) return;
+          if (!importedSmartTricks.some(existing => existing && existing.id === tr.id)) {
+            importedSmartTricks.push(tr);
+            tricksAdded = true;
+          }
+        });
+        if (tricksAdded && typeof persistSmartTricks === 'function') {
+          await persistSmartTricks();
+          if (typeof syncImportedTricksToStudio === 'function') syncImportedTricksToStudio();
+        }
+      }
+
+      // (B) Smart Study (Calculation & Simplification) में 31 Qs का पूरा CBT टेस्ट सेव करें
+      if (typeof autoSaveTestToVault === 'function' && (manualTrigger || !isUserDeleted('test', TEST_ID))) {
+        const alreadySaved = (typeof savedImporterTests !== 'undefined' && Array.isArray(savedImporterTests))
+          && savedImporterTests.some(t => t && (t.id === TEST_ID || t.dedupeKey === TEST_ID));
+
+        if (!alreadySaved || manualTrigger) {
+          autoSaveTestToVault(
+            '🧠 20 से 50 तक के वर्ग (Squares) निमोनिक मास्टर टेस्ट (31 Qs)',
+            buildSquares31Questions(),
+            {
+              id: TEST_ID,
+              dedupeKey: TEST_ID,
+              source: '☁️ Mnemonic Cloud Guide',
+              sourceCategory: 'local',
+              chapterId: 'ch_calculation',
+              chapterLocked: true
+            }
+          );
+        }
+      }
+
+      // (C) पूरा हिंदी गाइड टेक्स्ट Cloud History में सेव करें
+      if (typeof window.esAddNote === 'function') {
+        await window.esAddNote({
+          id: CLOUD_NOTE_ID,
+          updatedAt: Date.now(),
+          model: 'Mnemonic Guide (Hindi)',
+          prompt: '20 से 50 तक के वर्ग (Squares) याद करने के आसान निमोनिक ट्रिक्स (हिंदी)',
+          text: FULL_GUIDE_TEXT
+        });
+      }
+
+      // (D) Google Drive Cloud Sync तुरंत ट्रिगर करें (यदि क्लाउड लिंक जुड़ा हो)
+      const cfg = readJson(CFG_KEY, {});
+      if (cfg && cfg.url) {
+        const syncBtn = document.getElementById('esSyncNow');
+        if (syncBtn) setTimeout(() => syncBtn.click(), 350);
+        if (manualTrigger && typeof showToast === 'function') {
+          showToast('☁️ 20–50 वर्ग निमोनिक गाइड, 4 ट्रिक्स व 31 Qs टेस्ट Google Drive में Sync हो रहे हैं!');
+        }
+      } else if (manualTrigger && typeof showToast === 'function') {
+        showToast('✅ इस डिवाइस में सेव हो गया! Google Drive सिंक के लिए नीचे दाईं ओर "☁️ क्लाउड सेव" जोड़ें।');
+      }
+    } catch (err) {
+      if (typeof showToast === 'function') {
+        showToast('⚠️ क्लाउड सेव में त्रुटि: ' + (err && err.message ? err.message : 'अज्ञात त्रुटि'));
+      }
+    }
+  }
+
+  /**
+   * 7. ऐप और ExamSpark Cloud Vault पूरी तरह लोड होने पर ऑटोमैटिक इनिशियलाइज़ करना
+   */
+  const bootWait = setInterval(() => {
+    if (typeof isAppInitialized === 'undefined' || !isAppInitialized) return;
+    clearInterval(bootWait);
+    renderNotesGuideCard();
+    renderRulesSquaresTable();
+    attachToChalisaChapter3();
+    // Cloud Vault के ready होने के लिए 900ms बाद ऑटो-सेव व सिंक चलाएँ
+    setTimeout(() => { syncSquaresGuideToCloud(false); }, 900);
+  }, 250);
 })();
 </script>
 </body>
