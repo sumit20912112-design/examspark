@@ -197,6 +197,9 @@ header .tab-btn.bg-indigo-600{background:#f5b301!important;color:#1c2250!importa
            <button onclick="switchTab('smartstudy')" id="tab-smartstudy" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition">
         📁 Smart Study
       </button>
+      <button onclick="switchTab('notes')" id="tab-notes" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">
+        📝 Notes Read
+      </button>
       <button onclick="switchTab('pdf')" id="tab-pdf" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
         📄 PDF Auto-Filter
       </button>
@@ -692,6 +695,83 @@ header .tab-btn.bg-indigo-600{background:#f5b301!important;color:#1c2250!importa
       </div>
     </section>
     <!-- ==================== TAB 1.5: COMPLETE INSPECTOR CHALISA (12 CHAPTERS) ==================== -->
+    <section id="view-notes" class="hidden fade-in">
+      <div id="notesRead" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+<script type="text/plain" id="classNotes">
+## Fraction घटाव (04-07-2023)
+तिरछा घटाव: a/b − c/d = (ad − bc) / bd
+2/3 − 1/4 = 5/12 ; 4/7 − 3/8 = 11/56
+एक हर दूसरे का गुणज हो तो बड़ा हर रखें: 1/16 − 1/80 = 4/80 = 1/20
+मिश्रित भिन्न: पूर्णांक अलग, भिन्न अलग: 25 3/7 − 14 1/7 = 11 2/7
+भिन्न भाग ऋणात्मक हो तो 1 उधार लें: 10 − 2/7 = 9 5/7
+## LCM (05-07-2023)
+LCM = सबसे छोटी संख्या जिसमें दी गई सभी संख्याओं का भाग जाए।
+बड़ी संख्या के गुणज (×1, ×2, ×3…) जाँचें: 90, 120, 80 → 720
+Co-prime = जिनमें कुछ common न हो; इनका LCM = गुणनफल।
+भिन्न LCM = अंशों का LCM / हरों का HCF
+दशमलव: हर समान करें: 0.3, 0.4, 0.6 → 12/10 = 1.2
+## HCF (06-07-2023)
+HCF (GCD) = सबसे बड़ी संख्या जो सभी को भाग दे।
+HCF सबसे छोटी संख्या से बड़ा नहीं हो सकता; अंतर और विकल्प का उपयोग करें।
+Co-prime संख्याओं का HCF हमेशा 1
+भिन्न HCF = अंशों का HCF / हरों का LCM
+दशमलव: 0.8, 0.125, 0.625, 0.5 → 25/1000 = 0.025
+## Surds 1: गणना (07-07-2023)
+(√a)² = a ; (√a)³ = a√a ; (∛a)³ = a
+(a√b)² = a²b : (2√3)² = 12 ; (2√3)³ = 24√3
+## Surds 2: घात व मूल (10-07-2023)
+(xᵐ)ⁿ = xᵐⁿ = (xⁿ)ᵐ ; (∛15)² = ∛225
+हर पद अलग हल करें, फिर जोड़ें/घटाएँ: (∛125)² + (∛343)² = 25 + 49 = 74
+## Surds 3: लगभग मान (11-07-2023)
+√2≈1.414 ; √3≈1.732 ; √5≈2.236 ; √6≈2.449 ; √7≈2.646 ; √8≈2.828 ; √10≈3.162
+1/√2 ≈ 0.707 ; 1/√3 ≈ 0.577
+पास के पूर्ण वर्ग देखें: √576 < √600 < √625 → √6 ≈ 2.45
+√0.16 = 0.4 ; ∛0.008 = 0.2 ; ∛0.125 × √2.25 = 0.75
+## SI–CI 2: अंतर (13-07-2023)
+a = दर भिन्न में। 2 वर्ष: CI − SI = a²
+3 वर्ष: CI − SI = 3a² + a³
+अलग-अलग दर (x, y), 2 वर्ष: CI = x + y + xy/100 ; अंतर = xy/100
+14 2/7% , 2 वर्ष → अंतर 1/49
+## SI–CI 3: Net CI (14-07-2023)
+छमाही, तिमाही, n-मासिक: दर को अवधि के अनुसार बाँटें, अवधियाँ गिनें।
+10% छमाही, 1 वर्ष = 5% दो बार = 10.25%
+20% तिमाही, 9 माह = 5% तीन बार = 15.7625%
+किसी विशेष वर्ष की CI: 10% पर दूसरे वर्ष 11%, चौथे वर्ष 13.31%
+## Time & Work (17-07-2023)
+कार्य = क्षमता × समय (W = E × t)
+कार्य समान: E ∝ 1/t ; समय समान: W ∝ E ; क्षमता समान: W ∝ t
+पूरा कार्य = 100% = 1
+2/5 कार्य 10 दिन में → पूरा कार्य 10 × 5/2 = 25 दिन
+## Profit & Loss (18-07-2023)
+CP = क्रय मूल्य, SP = विक्रय मूल्य, MP = अंकित मूल्य
+SP > CP लाभ ; CP > SP हानि
+CP → (markup) → MP → (discount / बट्टा) → SP
+MP/CP = (100 + P)/(100 − D) = (100 − L)/(100 − D)
+लगातार markup x% व छूट y%: Net = x − y − xy/100
+## DI Calculation 1 (19-07-2023)
+DI में +, −, ×, ÷, %, LCM, HCF, औसत की practice ज़रूरी।
+Deviation औसत: 379, 446, 527, 628, 747 → 527 + 92/5 = 545.4
+## DI Calculation 2 (20-07-2023)
+प्रतिशत को भिन्न या 10% के टुकड़ों में तोड़ें: 12.5% = 1/8 ; 11 1/9% = 1/9 ; 30% = 3 × 10%
+कुल और औसत निकालते समय आसान जोड़े पहले बनाएँ।
+## Algebra
+(a+b)² + (a−b)² = 2(a² + b²) ; (a+b)² − (a−b)² = 4ab
+x + 1/x = n → x² + 1/x² = n² − 2 ; x³ + 1/x³ = n³ − 3n
+x − 1/x = n → x² + 1/x² = n² + 2 ; x³ − 1/x³ = n³ + 3n
+x + 1/x = √((x − 1/x)² + 4) ; x − 1/x = ±√((x + 1/x)² − 4)
+## वर्ग व घन (17 May)
+वर्ग: a² | 2ab | b² : 2203² = 4853209
+घन: a³ | 3a²b | 3ab² | b³ (दाएँ से हासिल) : 92³ = 778688
+घन याद रखें: 11³=1331, 12³=1728, 13³=2197, 14³=2744, 15³=3375, 16³=4096, 21³=9261
+घन की सबसे ज़्यादा practice करें।
+</script>
+<script>
+(function(){const e=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+document.getElementById('notesRead').innerHTML=document.getElementById('classNotes').textContent.trim().split(/^## /m).filter(Boolean).map(b=>{const [h,...l]=b.trim().split('\n');
+return '<article class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2"><h3 class="text-base font-black text-amber-700 dark:text-amber-300">'+e(h)+'</h3>'+l.map(x=>'<p class="text-sm leading-relaxed break-words">'+e(x)+'</p>').join('')+'</article>';}).join('');})();
+</script>
+    </section>
+
     <section id="view-chalisa" class="hidden space-y-5 fade-in">
       <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -2204,6 +2284,75 @@ function onControlChange() {
       }
     ];
 
+
+    // ===== Golden Tricks: class-notes add-on (tricks + table + diagram) =====
+    const gx=(title,tricks,head,rows,flow)=>({title,tricks,head,rows:rows.map(r=>r.split('|')),flow});
+    const CHALISA_GOLDEN={
+     1:gx('औसत: Deviation Method',['Deviation औसत|बीच की संख्या को आधार लें: औसत = आधार + (विचलनों का योग ÷ गिनती)।','DI जोड़|पहले बड़े भाग (हज़ार/सैकड़ा) जोड़ें, फिर बचे अंक।'],
+       'संख्या|379|446|527|628|747',['विचलन (आधार 527)|−148|−81|0|+101|+220'],['विचलन योग = 92','92 ÷ 5 = 18.4','527 + 18.4 = 545.4']),
+     2:gx('घटाव के 3 रास्ते',[],'स्थिति|तरीका|उदाहरण',['10, 100, 1000 से घटाना|सब 9 से, आखिरी 10 से|1000 − 289 = 711','पास की संख्याएँ|Gap Jump|91 − 58 = 33'],['58','+40 → 98','−7 → 33']),
+     3:gx('वर्ग, घन व Algebra',['4-अंक वर्ग|7006² ⇒ 70²=4900 | 2×70×6=840 | 6²=36 ⇒ 49084036।','घन विधि|a³ | 3a²b | 3ab² | b³ लिखें, दाएँ से हासिल जोड़ें। घन की सबसे ज़्यादा practice करें।','x ± 1/x जोड़ी|(x+1/x) = √((x−1/x)² + 4) और (x−1/x) = ±√((x+1/x)² − 4)।','a ± b|(a+b)²+(a−b)² = 2(a²+b²); (a+b)²−(a−b)² = 4ab।'],
+       'दिया है|x²|x³',['x + 1/x = n|n² − 2|n³ − 3n','x − 1/x = n|n² + 2|n³ + 3n','n = 5 (+)|23|110','n = 5 (−)|27|140'],['34³: 27 | 108 | 144 | 64','हासिल दाएँ से बाएँ','39304']),
+     4:gx('भाग व ऐकिक',[],'भाजक|शेष → दशमलव',['÷4|.25, .50, .75','÷8|.125, .375, .625, .875'],['36 → 144','गुणक ×4','9.5 → 38']),
+     5:gx('दशमलव ↔ भिन्न',[],'दशमलव|भिन्न|क्रिया',['.125|1/8|÷8','.25|1/4|÷4','.50|1/2|÷2'],['88 × 4.125','352 + 11','363']),
+     6:gx('करणी व मूल',['घात नियम|(√a)² = a, (√a)³ = a√a, (∛a)³ = a।','दशमलव मूल|√0.16 = 0.4, ∛0.008 = 0.2; पहले पूर्ण वर्ग/घन पहचानें।','परिमेयकरण|1/√2 = √2/2 ≈ 0.707; 1/√3 ≈ 0.577।'],
+       'n|2|3|5|6|7|8|10',['√n ≈|1.414|1.732|2.236|2.449|2.646|2.828|3.162'],['√576 = 24','√600 ≈ 24.5','√625 = 25 ⇒ √6 ≈ 2.45']),
+     7:gx('HCF / LCM विकल्प विधि',['HCF सीमा|HCF सबसे छोटी संख्या या अंतर से बड़ा नहीं; वह अंतर का गुणनखंड होता है।','विकल्प से हल|HCF: सबसे बड़ा विकल्प जो सबको काटे। LCM: सबसे छोटा विकल्प जो सबसे कटे।','Co-prime|Co-prime संख्याओं का HCF = 1, LCM = गुणनफल।','दशमलव|दशमलव स्थान बराबर करें, पूर्णांक का HCF/LCM निकालें, फिर दशमलव लौटाएँ।'],
+       'प्रकार|अंश|हर',['भिन्न LCM|LCM|HCF','भिन्न HCF|HCF|LCM'],['0.6, 9.6, 0.36','60, 960, 36 (÷100)','HCF 12 → 0.12']),
+     8:gx('भिन्न घटाव (बिना पेन)',['तिरछा घटाव|a/b − c/d = (ad − bc)/bd।','गुणज वाला हर|1/16 − 1/80: बड़ा हर 80 ⇒ (5−1)/80 = 1/20।','मिश्रित भिन्न|पूर्णांक अलग घटाएँ, भिन्न अलग: 25 3/7 − 14 1/7 = 11 2/7।'],
+       'प्रश्न|उत्तर',['1/3 − 1/4|1/12','1/2 − 1/3 − 1/4|−1/12','4 3/5 − 1 2/5|3 1/5'],['29 3/17 − 16 1/2','13 − 11/34','12 23/34']),
+     9:gx('DI में प्रतिशत',['टुकड़ों में %|30% = 10% × 3; 12.5% = 1/8; 11 1/9% = 1/9।','दोनों तरफ़|कठिन a% of b को b% of a करके देखें।'],
+       '%|11.11|22.22|9.09|28.57|33.33',['भिन्न|1/9|2/9|1/11|2/7|1/3'],['158.4 का 11 1/9%','158.4 ÷ 9','17.6']),
+     10:gx('Markup → Discount',['Net %|Markup x%, छूट y% ⇒ x − y − xy/100 (30, 20 ⇒ +4%)।','MP : CP|MP/CP = (100 + P)/(100 − D); हानि हो तो (100 − L)/(100 − D)।','भिन्न विधि|Markup 2/7, छूट 1/9 ⇒ 9/7 × 8/9 = 8/7 ⇒ 14.28% लाभ।'],
+       'Markup|छूट|परिणाम',['28 4/7%|11 1/9%|14.28% लाभ','37 1/2%|18 2/11%|12.5% लाभ','35%|22.22%|5% लाभ'],['CP 7','+2 → MP 9','−1 → SP 8','लाभ 1/7']),
+     11:gx('CI − SI व Net CI',['2 वर्ष अंतर|a = दर भिन्न में: अंतर = a² (14 2/7% ⇒ 1/49)।','3 वर्ष अंतर|3a² + a³ (25% ⇒ 13/64)।','अलग दरें|2 वर्ष का CI − SI = xy/100 (भिन्न में a × b)।','छमाही / n-मासिक|दर और समय को अवधि में बदलें: 10% छमाही, 1 वर्ष = 5% दो बार = 10.25%।','विशेष वर्ष|r% पर दूसरे वर्ष की CI = r + r²/100; 10% पर 4th वर्ष = 13.31%।'],
+       'दर|2 वर्ष CI|3 वर्ष CI',['5%|10.25%|15.7625%','8%|16.64%|25.9712%','10%|21%|33.1%'],['10% पहले वर्ष','20% + 2% (10 पर 20%)','दूसरे वर्ष = 22%']),
+     12:gx('W = E × T',['मूल नियम|कार्य = क्षमता × समय। क्षमता समान हो तो कार्य ∝ समय।','आंशिक कार्य|दिन = दिए दिन × (माँगा कार्य ÷ दिया कार्य)।','% को भिन्न में|14 2/7% कार्य 7 1/7 दिन ⇒ पूरा = 7 × 50/7 = 50 दिन।'],
+       'समान|सम्बन्ध',['कार्य|E ∝ 1/T','समय|W ∝ E','क्षमता|W ∝ T'],['2/5 कार्य = 10 दिन','× 5/2','पूरा = 25 दिन'])
+    };
+    INSPECTOR_CHALISA_CHAPTERS.forEach(c=>{const g=CHALISA_GOLDEN[c.num];if(g)c.tricks.push(...g.tricks.map(x=>{const [name,rule]=x.split(/\|(.*)/s);return{name,rule};}));});
+    function chalisaGoldenExtra(ch){
+      const g=CHALISA_GOLDEN[ch.num]; if(!g) return '';
+      const cell='border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-center whitespace-nowrap';
+      const tr=(a,t)=>'<tr>'+a.map(v=>`<${t} class="${cell}">${escapeHtml(v)}</${t}>`).join('')+'</tr>';
+      return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-1">
+        <div class="min-w-0 space-y-1.5"><div class="text-xs font-extrabold">📋 ${escapeHtml(g.title)}</div>
+          <div class="overflow-x-auto"><table class="w-full text-xs">${tr(g.head.split('|'),'th')}${g.rows.map(r=>tr(r,'td')).join('')}</table></div></div>
+        <div class="space-y-1.5"><div class="text-xs font-extrabold">🧭 Diagram</div>
+          <div class="flex flex-col items-center gap-1">${g.flow.map(f=>`<div class="px-4 py-2 rounded-xl border-2 border-amber-500 bg-amber-500/10 text-xs font-bold text-center">${escapeHtml(f)}</div>`).join('<div class="font-black text-amber-600">↓</div>')}</div></div>
+      </div>`;
+    }
+
+
+    // ===== Deep Dive: type-wise method + worked example =====
+    const CHALISA_DEEP={
+     1:['दहाई पहले, इकाई बाद में; और हासिल जाँचें।',['दो अंक|पूरक बनाकर|48+55 = 50+55−2 = 103','बड़ा जोड़|दहाई + इकाई अलग|91+83 = 170+4 = 174','लंबी कतार|जोड़े बनाकर|153+278+654+321+243+126 = 1775','मिश्रित अंक|बड़ी संख्या पहले|886+664+43+8 = 1601']],
+     2:['घटाई जाने वाली संख्या को round करें तो अंतर वापस जोड़ना न भूलें।',['दो अंक|Round करें|86−67 = 86−70+3 = 19','1000 से|9,9,10 नियम|1000−289 = 711','तीन अंक|टुकड़ों में|908−170 = 808−70 = 738']],
+     3:['3a²b और 3ab² में हासिल छूटना सबसे आम गलती है।',['×1 अंक|Round करें|19×8 = 160−8 = 152','वर्ग|a² | 2ab | b²|21² = 441; 102² = 10404','5 पर खत्म वर्ग|n(n+1) | 25|65² = 4225','घन|चार खाने|63³ = 250047','3 अंक × 2 अंक|टुकड़ों में|172×18 = 3440−344 = 3096','2 अंक × 2 अंक|तिरछा गुणा|93×52 = 4836','x⁴ से वापस|दो बार मूल|x⁴+1/x⁴=47 → x²+1/x²=7 → x+1/x=±3'],
+        ['n|11|12|13|14|15|16|21','n³|1331|1728|2197|2744|3375|4096|9261']],
+     4:['दशमलव स्थान आख़िर में गिनकर लगाएँ।',['पूर्ण भाग|इकाई अंक|112÷16 = 7','÷5|×2 फिर ÷10|6÷5 = 1.2','÷8|भिन्न मान|45÷8 = 5.625','÷9, ÷11|आवर्त दशमलव|124÷9 = 13.77…','दशमलव भाज्य|पहले भाग, फिर बिंदु|28.4÷40 = 0.71']],
+     5:['जोड़-घटाव में दशमलव बिंदु एक सीध में रखें।',['जोड़-घटाव|बिंदु सीध में|2−0.42−0.1 = 1.48','×9.9|10 गुना − 0.1 गुना|9×9.9 = 89.1','×पूर्णांक|टुकड़ों में|20.8×6 = 124.8','दशमलव×दशमलव|स्थान गिनें|8.2×0.6 = 4.92','×.50|आधा-दुगुना|8×16.50 = 4×33 = 132']],
+     6:['√a + √b को √(a+b) न लिखें।',['(a√b)²|a²×b|(7√6)² = 294','(a√b)³|a³×b√b|(2√3)³ = 24√3','वर्ग + घनमूल|अलग-अलग हल|(∛125)²+(∛343)² = 74','लगभग घनमूल|पास का पूर्ण घन|∛0.350 ≈ 0.70']],
+     7:['LCM(भिन्न) और HCF(भिन्न) के सूत्र आपस में न बदलें।',['LCM|बड़ी संख्या के गुणज|90,120,80 → 720','HCF|अंतर का गुणनखंड|126,144,162 → 18','भिन्न HCF|HCF अंश / LCM हर|100/7, 50/3, 1/4 → 1/84','दशमलव LCM|स्थान बराबर करें|0.3,0.4,0.6 → 1.2']],
+     8:['मिश्रित भिन्न घटाते समय भिन्न वाला भाग ऋणात्मक हो सकता है।',['1/a − 1/b|(b−a)/ab|1/13−1/15 = 2/195','गुणज हर|बड़ा हर रखें|1/7−1/14 = 1/14','तीन पद|LCM एक बार|1/10−1/20−1/30 = 1/60','ऋणात्मक भाग|1 उधार लें|10−2/7 = 9 5/7']],
+     9:['% बढ़कर उतना ही घटे तो मूल मान वापस नहीं आता।',['a% of b|भागों में|150% of 19 = 28.5','भिन्न → %|×100|2/3 = 66.67%','% → भिन्न|÷100|5% = 1/20; 43.33% ≈ 13/30','एक बदलाव|गुणक|10%↑ = 11/10; 10%↓ = 9/10','दो बदलाव|x+y+xy/100|25%↑, 4%↓ = 20%↑']],
+     10:['लाभ/हानि % हमेशा CP पर, छूट % हमेशा MP पर।',['छूट निकालना|100 मानें|Markup 50%, हानि 25% → छूट 50%','MP बढ़ाकर पुराने पर बेचना|अंतर / नया MP|10/110 → 9.09%','Markup निकालना|CP : MP|छूट 12.5%, लाभ 12% → 28%']],
+     11:['छमाही में दर आधी और अवधि दुगुनी करें, दोनों साथ।',['SI %|दर × समय|2% , 4 वर्ष = 8%','दो अलग दरें|x+y+xy/100|25%, 12.5% → 40.625%','छमाही|r/2 दो बार|20% → 21%','तिमाही|r/4 हर 3 माह|20%, 9 माह → 15.7625%']],
+     12:['“पूरा कार्य” और “बचा कार्य” में फ़र्क पढ़ें।',['भाग → पूरा|उल्टे से गुणा|3/4 कार्य 27 दिन → 36','% → % |अनुपात|20% 24 दिन → 15% 18 दिन','भिन्न → भिन्न|दिन × नया/पुराना|5/12 में 12.5 → 2/3 में 20','% का %|पहले गुणा करें|30% का 20% = 6%']]
+    };
+    function chalisaDeepDive(ch){
+      const d=CHALISA_DEEP[ch.num]; if(!d) return '';
+      const [warn,types,extra]=d;
+      const c='border border-slate-300 dark:border-slate-700 px-3 py-1.5';
+      const table=(rows)=>`<div class="overflow-x-auto"><table class="w-full text-xs">${rows.map((r,i)=>'<tr>'+r.split('|').map(v=>`<${i?'td':'th'} class="${c}">${escapeHtml(v)}</${i?'td':'th'}>`).join('')+'</tr>').join('')}</table></div>`;
+      // "x² + 2ab" style cells contain pipes, so type rows are split on the first and last pipe
+      const rows=types.map(t=>{const a=t.indexOf('|'),z=t.lastIndexOf('|');return [t.slice(0,a),t.slice(a+1,z).replace(/ \| /g,' • '),t.slice(z+1)].join('|');});
+      return `<div class="space-y-2 pt-2"><div class="text-xs font-extrabold">🔍 Type-wise Deep Dive</div>
+        ${table(['प्रकार|तरीका|हल उदाहरण',...rows])}
+        ${extra?table(extra):''}
+        <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs font-bold">⚠️ गलती से बचें: ${escapeHtml(warn)}</div></div>`;
+    }
+
     function renderChalisaTab() {
       const grid = document.getElementById('chalisaChapterGrid');
       const detail = document.getElementById('chalisaChapterDetail');
@@ -2262,6 +2411,8 @@ function onControlChange() {
                 </div>
               `).join('')}
             </div>
+            ${chalisaGoldenExtra(ch)}
+            ${chalisaDeepDive(ch)}
           </div>
 
           <!-- Solved PDF Examples Table -->
@@ -8987,7 +9138,7 @@ User Clip / Question Hint: ${hint || 'Extract the primary flagship calculation /
 
     // ==================== UI NAVIGATION, LANGUAGE & THEME ====================
        function switchTab(tab) {
-      ['generator', 'importer', 'chalisa', 'smartstudy', 'pdf', 'scanner', 'rules', 'lab'].forEach(t => {
+      ['generator', 'importer', 'notes', 'chalisa', 'smartstudy', 'pdf', 'scanner', 'rules', 'lab'].forEach(t => {
         const viewEl = document.getElementById(`view-${t}`); if (viewEl) viewEl.classList.toggle('hidden', t !== tab); const btn = document.getElementById(`tab-${t}`);
         if (btn) {
           btn.className = t === tab
