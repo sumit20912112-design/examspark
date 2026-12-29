@@ -9302,6 +9302,7 @@ function setup() { vaultFile(); }
     });
     write(DEL, del);
   }
+  window.esUndelete = undelete;
   const originalRestore = restoreVaultFromFile;
   restoreVaultFromFile = async function (event) {
     const file = event.target.files && event.target.files[0];
@@ -9337,8 +9338,10 @@ function setup() { vaultFile(); }
     Object.entries(read(DEL, {})).forEach(([id, d]) => add('del', id, d, d.at));
     const at = read(KEY_AT, 0), apiKey = getGeminiApiKey();
     if (apiKey || at) add('cfg', 'gemini', { key: apiKey, at }, at);
+    if (window.esBank) add('bank', 'chalisa', window.esBank, window.esBank.updatedAt);
     return out;
   }
+  window.addEventListener('es-bank', () => schedule());
 
   async function sync() {
     if (!ready || !cfg.url) return;
@@ -9375,6 +9378,8 @@ function setup() { vaultFile(); }
       mergeHistory(byKind('gemini').map(r => r.data));
       applyDeletes();
       applyCloudKey(byKind('cfg').find(r => r.id === 'gemini'));
+      const cloudBank = byKind('bank').find(r => r.id === 'chalisa');
+      if (cloudBank && window.esSetBank) await window.esSetBank(cloudBank.data);
 
       out.records.forEach(r => { state[r.kind + ':' + r.id] = hash(JSON.stringify(r.data)); });
       write(STATE, state);
@@ -9656,6 +9661,228 @@ function setup() { vaultFile(); }
   $('btnVideoAutoExtract').addEventListener('click', cancel);
   $('esFsAuto').onchange = cancel;
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) closeFs(); });
+})();
+</script>
+<!-- ==================== इंस्पेक्टर चालीसा: अपनी PDF के सभी प्रश्न ==================== -->
+<style>
+#esBankBox{margin-top:16px;border:1px solid #f59e0b66;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px}
+#esBankBox button,#esBankBox label{background:#4f46e5;color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;font-size:12px;cursor:pointer}
+#esBankBox .es-q{border:1px solid #94a3b855;border-radius:12px;padding:10px}
+#esBankBox .es-q p{font-weight:800;white-space:pre-line;margin-bottom:6px}
+#esBankBox .es-o{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#esBankBox .es-o button{background:#64748b33;color:inherit;text-align:left}
+#esBankBox .es-o button.ok{background:#059669;color:#fff}
+#esBankBox .es-o button.no{background:#e11d48;color:#fff}
+#esBankBox .es-nav{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+</style>
+<script>
+(function () {
+  const KEY = 'examspark_chalisa_bank_v1', SIZE = 20;
+  let page = 0, shownChapter = '';
+  const host = document.createElement('div');
+  host.id = 'esBankBox';
+  document.getElementById('view-chalisa').appendChild(host);
+
+  async function store() {
+    const ok = await idbWriteRecord(KEY, window.esBank);
+    if (!ok) showToast('⚠️ प्रश्न इस डिवाइस पर सेव नहीं हो पाए');
+    return ok;
+  }
+  window.esSetBank = function (bank) {
+    if (!bank || !Array.isArray(bank.questions) || (window.esBank && window.esBank.updatedAt >= bank.updatedAt)) return Promise.resolve();
+    window.esBank = bank;
+    render();
+    return store();
+  };
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+
+  function importFile(input) {
+    const file = input.files[0];
+    if (!file) return;
+    file.text().then(async t => {
+      const data = JSON.parse(t);
+      if (data.type !== 'examspark-chalisa' || !Array.isArray(data.questions)) throw new Error('bad');
+      window.esBank = { questions: data.questions, updatedAt: Date.now() };
+      page = 0;
+      render();
+      if (await store()) showToast('✅ ' + data.questions.length + ' प्रश्न चालीसा में सेव हो गए');
+      window.dispatchEvent(new Event('es-bank'));
+    }).catch(() => showToast('⚠️ यह चालीसा प्रश्न फ़ाइल नहीं है'));
+  }
+
+  function render() {
+    if (shownChapter !== activeChalisaId) { shownChapter = activeChalisaId; page = 0; }
+    host.textContent = '';
+    const all = window.esBank ? window.esBank.questions : [];
+    const list = all.filter(q => q.ch === activeChalisaId);
+    const head = el('div', null, 'es-nav');
+    head.appendChild(el('b', '📚 PDF के प्रश्न: इस अध्याय में ' + list.length + ' (कुल ' + all.length + ')'));
+    const pick = el('label', '📥 प्रश्न फ़ाइल जोड़ें');
+    const input = el('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.hidden = true;
+    input.onchange = () => importFile(input);
+    pick.appendChild(input);
+    head.appendChild(pick);
+    host.appendChild(head);
+    if (!list.length) return;
+
+    const pages = Math.ceil(list.length / SIZE);
+    page = Math.min(Math.max(page, 0), pages - 1);
+    list.slice(page * SIZE, (page + 1) * SIZE).forEach((q, i) => {
+      const card = el('div', null, 'es-q');
+      card.appendChild(el('p', (page * SIZE + i + 1) + '. ' + ((window.esClean && q.a >= 0 && window.esClean(q)) || q.q)));
+      const grid = el('div', null, 'es-o');
+      q.o.forEach((o, n) => {
+        const b = el('button', '(' + 'abcd'[n] + ') ' + o);
+        b.type = 'button';
+        b.onclick = () => {
+          if (q.a < 0) { showToast('इस प्रश्न की उत्तर-कुंजी नहीं है'); return; }
+          b.className = n === q.a ? 'ok' : 'no';
+          grid.children[q.a].className = 'ok';
+        };
+        grid.appendChild(b);
+      });
+      card.appendChild(grid);
+      if (q.a < 0) card.appendChild(el('small', 'उत्तर जाँचा नहीं गया। PDF से मिलाएँ।'));
+      host.appendChild(card);
+    });
+    const nav = el('div', null, 'es-nav');
+    const go = (text, to) => { const b = el('button', text); b.type = 'button'; b.onclick = () => { page = to; render(); host.scrollIntoView(); }; return b; };
+    const jump = el('select');
+    jump.style.color = '#111';
+    for (let p = 0; p < pages; p++) jump.appendChild(new Option('पेज ' + (p + 1) + ' / ' + pages, p, false, p === page));
+    jump.onchange = () => { page = Number(jump.value); render(); host.scrollIntoView(); };
+    nav.append(go('◀ पिछले', page - 1), jump, go('अगले ▶', page + 1));
+    host.appendChild(nav);
+  }
+
+  const originalRender = renderChalisaTab;
+  renderChalisaTab = function () { originalRender.apply(this, arguments); render(); };
+  render();
+  idbReadRecord(KEY).then(saved => {
+    if (saved && Array.isArray(saved.questions) && (!window.esBank || window.esBank.updatedAt < saved.updatedAt)) {
+      window.esBank = saved;
+      render();
+      window.dispatchEvent(new Event('es-bank'));
+    }
+  });
+})();
+</script>
+<script>
+(function () {
+  // PDF से टेक्स्ट निकलते समय बिगड़े प्रश्न ठीक करें और उत्तर दोबारा जाँचें; जाँच में फेल हो तो null
+  window.esClean = function (item) {
+    const ans = String(item.o[item.a] ?? '').replace(/,/g, '').trim();
+    const num = v => /^-?[\d.]+%?$/.test(v) ? parseFloat(v) : /^-?\d+\/\d+$/.test(v) ? v.split('/')[0] / v.split('/')[1] : NaN;
+    const near = (a, b) => Math.abs(a - b) <= 0.02;
+    let t = item.q.trim(), m;
+    if ((m = t.match(/^(\d+)\n2×\s*(\d+)$/))) return near(m[1] * m[1] * m[2], num(ans)) ? m[1] + '² × ' + m[2] + ' = ?' : null;
+    t = t.replace(/\s*\n\s*/g, ' ');
+    if (item.ch === 'ic_addition' && /^\d{4,}$/.test(t))
+      return near([...t].reduce((s, d) => s + Number(d), 0), num(ans)) ? [...t].join(' + ') + ' = ?' : null;
+    if (item.ch === 'ic_percentage' && (m = t.match(/^(\d+)\/(\d+)$/)))
+      return near(100 * m[1] / m[2], num(ans)) ? t + ' को प्रतिशत (%) में लिखें = ?' : null;
+    if (item.ch === 'ic_percentage' && (m = t.match(/^([\d.]+)%$/)))
+      return near(100 * num(ans), Number(m[1])) ? t + ' को भिन्न (Fraction) में लिखें = ?' : null;
+    if (item.ch === 'ic_lcm_hcf' && /^\d+(,\s*\d+)+$/.test(t)) {
+      const list = t.split(',').map(Number), gcd = (a, b) => b ? gcd(b, a % b) : a;
+      return list.reduce((a, b) => a * b / gcd(a, b)) === num(ans) ? 'LCM (ल.स.) ज्ञात करें: ' + list.join(', ') + ' = ?' : null;
+    }
+    const expr = t.replace(/[\s=?]+$/, '').replace(/(\d)\s+(?=\d)/g, '$1').replace(/\+\s*\+/g, '+').replace(/(\d)\.(?!\d)/g, '$1');
+    if (/^[\d\s.+\-−–—×÷*\/()]+$/.test(expr)) {
+      let value;
+      try { value = Function('return (' + expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/[−–—]/g, '-') + ')')(); } catch (e) { return null; }
+      return near(value, num(ans)) ? expr + ' = ?' : null;
+    }
+    return /\?\s*$/.test(t) ? t : /=\s*$/.test(t) ? t + ' ?' : t + ' = ?';
+  };
+  const SIZE = 10, chosen = {};
+  const usable = q => q.a >= 0 && q.a < 4 && q.o.length === 4 && new Set(q.o.map(s => String(s).trim())).size === 4 && window.esClean(q) !== null;
+  const questionsOf = ch => window.esBank ? window.esBank.questions.filter(q => q.ch === ch && usable(q)) : [];
+  const dkey = (ch, n) => 'chalisa_mock_' + ch + '_' + n;
+  const saved = (ch, n) => savedImporterTests.find(t => t.dedupeKey === dkey(ch, n));
+  const countOf = ch => Math.ceil(questionsOf(ch).length / SIZE);
+  function selected(ch) {
+    const total = countOf(ch);
+    if (chosen[ch] != null && chosen[ch] < total) return chosen[ch];
+    for (let n = 0; n < total; n++) if (!saved(ch, n)?.lastResult) return n;
+    return 0;
+  }
+
+  function startMock(ch, n) {
+    const chapter = INSPECTOR_CHALISA_CHAPTERS.find(c => c.id === ch);
+    let test = saved(ch, n);
+    if (!test) {
+      // पहले डिलीट किया हुआ Mock दोबारा बनाएँ तो sync उसे फिर न हटाए
+      window.esUndelete?.({ tests: [{ id: dkey(ch, n), dedupeKey: dkey(ch, n) }] });
+      const qs = questionsOf(ch).slice(n * SIZE, (n + 1) * SIZE).map(q => {
+        const text = window.esClean(q);
+        return {
+          q_hi: text, q_en: text, options_hi: q.o.slice(), options_en: q.o.slice(), ans: q.a,
+          exp_hi: 'सही उत्तर: ' + q.o[q.a], exp_en: 'Correct answer: ' + q.o[q.a], tag: 'Inspector Chalisa'
+        };
+      });
+      test = autoSaveTestToVault('📖 Chalisa Ch.' + chapter.num + ' ' + chapter.title_en + ' — Mock ' + (n + 1), qs, {
+        source: '📖 Inspector Chalisa Mock',
+        id: dkey(ch, n),
+        dedupeKey: dkey(ch, n),
+        chapterId: SMART_STUDY_CHAPTERS.find(c => c.topicIds.includes(ch))?.id
+      });
+    }
+    if (!test) { showToast('⚠️ Mock टेस्ट नहीं बन पाया'); return; }
+    openSavedTestInQuiz(test.id);
+    userAnswers = {};
+    renderQuestions();
+    updateScorePill();
+    showToast('📖 Mock ' + (n + 1) + ' शुरू (' + test.questions.length + ' प्रश्न)');
+  }
+
+  const originalLaunch = launchChalisaBatch;
+  launchChalisaBatch = function (topicKey, count) {
+    if (countOf(topicKey)) return startMock(topicKey, selected(topicKey));
+    originalLaunch(topicKey, count);
+    if (topicKey.startsWith('ic_') && window.esBank) showToast('इस अध्याय में PDF के उत्तर वाले प्रश्न नहीं हैं, ऑटो-जनरेटेड ड्रिल शुरू हुई');
+  };
+
+  function addPicker() {
+    document.getElementById('esMockPick')?.remove();
+    const ch = activeChalisaId, total = countOf(ch);
+    const detail = document.getElementById('chalisaChapterDetail');
+    if (!total || !detail) return;
+    const box = document.createElement('div');
+    box.id = 'esMockPick';
+    box.className = 'p-3 mb-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center gap-2 text-sm font-bold';
+    box.append('📝 PDF Mock Test (' + total + ') चुनें:');
+    const select = document.createElement('select');
+    select.style.cssText = 'color:#111;background:#fff;border-radius:8px;padding:6px';
+    const size = questionsOf(ch).length;
+    for (let n = 0; n < total; n++) {
+      const r = saved(ch, n)?.lastResult;
+      select.add(new Option('Mock ' + (n + 1) + ' • प्रश्न ' + (n * SIZE + 1) + '–' + Math.min(size, (n + 1) * SIZE) +
+        (r ? ' • ✅ ' + r.correct + '/' + r.total : ''), n));
+    }
+    select.value = selected(ch);
+    select.onchange = () => { chosen[ch] = Number(select.value); };
+    const go = document.createElement('button');
+    go.type = 'button';
+    go.textContent = '▶ Mock शुरू करें';
+    go.className = 'px-4 py-2 rounded-xl bg-indigo-600 text-white';
+    go.onclick = () => startMock(ch, Number(select.value));
+    box.append(select, go);
+    detail.prepend(box);
+  }
+
+  const originalChalisa = renderChalisaTab;
+  renderChalisaTab = function () { originalChalisa.apply(this, arguments); addPicker(); };
+  const originalSwitch = switchTab;
+  switchTab = function (tab) { originalSwitch.apply(this, arguments); if (tab === 'chalisa') renderChalisaTab(); };
+  const originalSetBank = window.esSetBank;
+  window.esSetBank = function (bank) { const p = originalSetBank(bank); addPicker(); return p; };
+  window.addEventListener('es-bank', addPicker);
+  renderChalisaTab();
+  if (window.esBank) window.dispatchEvent(new Event('es-bank'));
 })();
 </script>
 </body>
